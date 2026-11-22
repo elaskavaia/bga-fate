@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-11-21 (v261122-0238)
+
+- Quest rewards no longer cancel turn bonuses (#257482)
+- Fixed Wrecking Ball move from Grimheim (#257127)
+- Armor applies to sweep/pierce overkill (#251884)
+- Overkill only in attacks (#254509)
+- Tiara pays gold the turn it is gained (#252119)
+
 ## 2026-11-10 (v261111-0340)
 
 - Precision Axes damage now ignores Draugr armor (#252904)
