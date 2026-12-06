@@ -344,6 +344,43 @@ class Campaign_BoldurEventTest extends CampaignBaseTest {
         $this->assertNotValidTarget("actionMove", "Hero should not be able to take a move action this turn");
     }
 
+    private function moveToHexWithNoLocationWithin2(): void {
+        $hexMap = $this->game->hexMap;
+        $hero = $this->game->getHero($this->getActivePlayerColor());
+        foreach ($hexMap->getHexesInRange("hex_9_9", 20) as $hexId) {
+            if ($hexMap->getHexNamedLocation($hexId) !== "") {
+                continue;
+            }
+            $this->game->tokens->moveToken($this->heroId, $hexId);
+            $hexMap->invalidateOccupancy();
+            $reachable = array_keys($hexMap->getReachableHexes($hexId, 2, $hero));
+            if ($reachable && !array_filter($reachable, fn($h) => $hexMap->getHexNamedLocation($h) !== "")) {
+                return;
+            }
+        }
+        $this->fail("no hex without a location within 2");
+    }
+
+    /** BGA #254830: no location within 2 areas - the card has no legal effect, so it may not be played. */
+    public function testSeekShelterNotPlayableWithNoLocationInReach(): void {
+        $seekShelter = "card_event_4_37_1";
+        $this->seedHand($seekShelter, $this->getActivePlayerColor());
+        $this->moveToHexWithNoLocationWithin2();
+
+        $this->assertNotValidTarget($seekShelter);
+    }
+
+    /** BGA #254830: same with Wrecking Ball, where the filtered move runs in step mode. */
+    public function testSeekShelterNotPlayableWithNoLocationInReachWithWreckingBall(): void {
+        $color = $this->getActivePlayerColor();
+        $seekShelter = "card_event_4_37_1";
+        $this->seedHand($seekShelter, $color);
+        $this->game->tokens->moveToken("card_ability_4_7", "tableau_$color");
+        $this->moveToHexWithNoLocationWithin2();
+
+        $this->assertNotValidTarget($seekShelter);
+    }
+
     // --- Focus (card_event_4_33) ---
     // r=spendAction(actionFocus):gainXp:gainMana:drawEvent
     // Spend a focus action to gain 1 XP, 1 mana on a card, and draw 1 event.

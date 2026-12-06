@@ -42,7 +42,8 @@ use Bga\Games\Fate\OpCommon\CountableOperation;
  * mcount governs skippability only: mcount=0 (e.g. "[0,2]move") means the whole
  * move can be declined before the first step; mcount>0 means at least one area
  * must be moved (in step mode "End Move" is gated on moved >= 1 for the same
- * reason).
+ * reason). Exception: a filtered move with no destination is void even when
+ * optional, so its card may not be played.
  *
  * Params:
  * - param(0):
@@ -110,6 +111,11 @@ class Op_move extends CountableOperation {
             $targets["endOfMove"] = ["q" => 0, "name" => clienttranslate("End Move")];
         }
         return $targets;
+    }
+
+    /** A card with no legal effect may not be played, so skippability does not save a filtered move (BGA #254830). */
+    function isVoid(): bool {
+        return ($this->getParam(0, "") !== "" && $this->noValidTargets()) || parent::isVoid();
     }
 
     function resolve(): void {
