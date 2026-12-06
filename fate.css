@@ -1902,12 +1902,17 @@ html[data-theme=dark] .miniboard .tracker_damage:not([data-state="0"])::after {
   height: 100%;
 }
 .deck > .card {
-  display: none;
-  pointer-events: none;
-}
-.deck > .card:not(:has(~ .card)) {
-  display: block;
   pointer-events: all;
+}
+@supports selector(:has(a)) {
+  .deck > .card {
+    display: none;
+    pointer-events: none;
+  }
+  .deck > .card:not(:has(~ .card)) {
+    display: block;
+    pointer-events: all;
+  }
 }
 
 .deck_ability {

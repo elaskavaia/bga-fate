@@ -295,14 +295,19 @@
     left: 0;
     height: 100%;
   }
-  // Stack cards, only show the top (last) card face up
+  // Last card paints on top; :has() only hides the buried ones (old browsers lack it)
   > .card {
-    display: none;
-    pointer-events: none;
-  }
-  > .card:not(:has(~ .card)) {
-    display: block;
     pointer-events: all;
+  }
+  @supports selector(:has(a)) {
+    > .card {
+      display: none;
+      pointer-events: none;
+    }
+    > .card:not(:has(~ .card)) {
+      display: block;
+      pointer-events: all;
+    }
   }
 }
 .deck_ability {
