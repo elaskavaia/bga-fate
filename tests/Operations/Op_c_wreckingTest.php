@@ -7,9 +7,9 @@ use Bga\Games\Fate\Stubs\GameUT;
 /**
  * Op_c_wrecking — Wrecking Ball push phase.
  *
- * Boldur has already stepped into the occupied hex (Op_move Wrecking Ball branch);
+ * Op_move has already dealt the damage and stepped Boldur into the occupied hex;
  * this op lists adjacent hexes the displaced character can enter. Picking one
- * moves the character + queues dealDamage(1). The move loop itself continues
+ * moves the character. The move loop itself continues
  * in Op_move (queued by the Wrecking Ball branch, not by this op).
  *
  * Hero (default Bjorn) parked at hex_5_9 — clean non-Grimheim ring:
@@ -61,15 +61,22 @@ final class Op_c_wreckingTest extends AbstractOpTestCase {
         $this->assertEquals("hex_4_9", $this->game->tokens->getTokenLocation("monster_goblin_1"));
     }
 
-    public function testPushResolveQueuesDealDamage(): void {
+    /** BGA #257127: Op_move deals the damage before Boldur steps in; the push itself deals none. */
+    public function testPushResolveDoesNotDealDamage(): void {
         $this->game->tokens->moveToken("monster_goblin_1", $this->heroHex);
         $this->createOp("c_wrecking", ["displaced" => "monster_goblin_1"]);
 
         $this->call_resolve("hex_4_9");
 
-        $ops = $this->game->machine->getAllOperations(PCOLOR);
-        $opTypes = array_map(fn($o) => $o["type"], $ops);
-        $this->assertContains("dealDamage", $opTypes, "dealDamage should be queued after push");
+        $opTypes = array_column($this->game->machine->getAllOperations(PCOLOR), "type");
+        $this->assertNotContains("dealDamage", $opTypes);
+    }
+
+    /** BGA #257127: killed or knocked out by the damage, the character is no longer on Boldur's hex. */
+    public function testNoPushWhenDisplacedIsGone(): void {
+        $op = $this->createOp("c_wrecking", ["displaced" => "monster_goblin_1"]);
+        $this->assertValidTargetCount(0);
+        $this->assertTrue($op->canResolveAutomatically(), "skipped without a prompt");
     }
 
     public function testPushResolveDoesNotReQueueItself(): void {

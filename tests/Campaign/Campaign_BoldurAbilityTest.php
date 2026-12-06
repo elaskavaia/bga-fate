@@ -210,8 +210,8 @@ class Campaign_BoldurAbilityTest extends CampaignBaseTest {
         $this->assertContains("actionMove", $hero->getActionsTaken());
     }
 
+    /** BGA #257127: a monster pushed into Grimheim takes the 1 damage, then enters Grimheim (removed, town piece lost). */
     public function testWreckingBallIPushesIntoGrimheim(): void {
-        // Designer rule: pushing into Grimheim is allowed and deals 1 damage as usual.
         $color = $this->getActivePlayerColor();
         $this->game->tokens->moveToken("card_ability_4_7", "tableau_$color");
         // Park Boldur at hex_8_7; goblin at hex_8_8 adjacent. After moving in, Boldur on hex_8_8
@@ -221,6 +221,8 @@ class Campaign_BoldurAbilityTest extends CampaignBaseTest {
         $this->game->getMonster($goblin)->moveTo("hex_8_8", "");
         $this->game->hexMap->invalidateOccupancy();
 
+        $housesBefore = $this->countTokens("house", "hex%");
+
         $this->wreckingMoveViaTurn("hex_8_8");
         $this->assertValidTarget("hex_8_9");
         $this->respond("hex_8_9");
@@ -228,8 +230,8 @@ class Campaign_BoldurAbilityTest extends CampaignBaseTest {
         $this->skipIfOp("drawEvent");
 
         $this->assertEquals("hex_8_8", $this->tokenLocation($this->heroId));
-        $this->assertEquals("hex_8_9", $this->tokenLocation($goblin), "Goblin pushed into Grimheim");
-        $this->assertEquals(1, $this->countDamage($goblin), "1 damage applied even when target lands in Grimheim");
+        $this->assertEquals("supply_monster", $this->tokenLocation($goblin), "goblin entered Grimheim and went home");
+        $this->assertEquals($housesBefore - 1, $this->countTokens("house", "hex%"), "monster entering Grimheim destroys a town piece");
     }
 
     /** BGA #240644: a hero pushed by Wrecking Ball enters the area, so Embla's Raven's Claw ticks on a forest. */
@@ -251,7 +253,6 @@ class Campaign_BoldurAbilityTest extends CampaignBaseTest {
         $this->respond($forestHex);
 
         $this->assertEquals($forestHex, $this->tokenLocation($embla));
-        $this->assertEquals(1, $this->countDamage($embla), "push damage still applies");
         $this->assertEquals(1, $this->countTokens("crystal_red", $ravensClaw), "push into forest counts toward Raven's Claw");
     }
 

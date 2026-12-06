@@ -262,7 +262,7 @@ Statuses below were swept on **2026-06-02** by a 7-agent code-review pass. Per-r
 | R.20.2 | **Unpreventable damage** — recipient may not use any effect to prevent it. | [RULES.md:410](RULES.md#L410) | **no `unpreventable` flag** — pattern is "bypass `dealDamage`": Seer-of-Odin and `Op_spendHealth` queue `applyDamage` directly, skipping preventDamage. Works ad-hoc, no general flag. | ⚠️ |
 | R.20.3 | **Adjacency to terrain type** — character is adjacent to terrains of its own hex AND adjacent hexes. | [RULES.md:412](RULES.md#L412) | **BUG**: `Op_adj.php:46` iterates only `getAdjacentHexes($hex)`, never the hero's own hex. Hero standing in a forest surrounded by plains does NOT satisfy "adjacent to forest" — contradicts rule. | ❌ |
 | R.20.4 | **Suppressive Fire** blocks only normal monster movement. Charging blocked; rotations/pushes not. | [RULES.md:414](RULES.md#L414) | `stunmarker` checked only inside `Op_monsterMoveAll.php:45`; push/legend ops don't consult it | ✅ |
-| R.20.5 | **Wrecking Ball** — push 1 character, may swap into Boldur's came-from hex, never off-board, never into occupied. | [RULES.md:418](RULES.md#L418) | `Op_c_wrecking.php:84` uses `canStopOn` | ✅ |
+| R.20.5 | **Wrecking Ball** — push 1 character, may swap into Boldur's came-from hex, never off-board, never into occupied. | [RULES.md:418](RULES.md#L418) | `Op_c_wrecking::getPossibleMoves` uses `canStopOn` (Grimheim hexes always allowed) | ✅ |
 | R.20.6 | **Abilities: free actions vs. ongoing** — once-per-turn cap doesn't apply to permanent / on-action-trigger / prevent-damage effects. | [RULES.md:420](RULES.md#L420) | `spendUse` only declared on once-per-turn cards; trigger-only / always-on cards omit it | ✅ |
 
 ## 21. Adjusting difficulty / Solo
@@ -282,9 +282,9 @@ Statuses below were swept on **2026-06-02** by a 7-agent code-review pass. Per-r
 | R.22.1 | **Queen of the Hill (Embla I/II)** — hero always moves into target; target must be hero-enterable. | DESIGN.md §1 | `Op_c_queen` enforces enterable target | ✅ |
 | R.22.2 | **Orebiter** — attack action slot consumed; target is adj mountain hex. | DESIGN.md §2 | `Op_c_orebiter` consumes attack slot | ✅ |
 | R.22.3 | **Sweeping Strike** — Boldur sweeps CW, max 2 enemies. | DESIGN.md §3 | `Op_c_sweep` clockwise, capped at 2 | ✅ |
-| R.22.4 | **Wrecking Ball** details — pendulum/swap, +1 Move passive, may push into Grimheim (deals 1 damage), cannot push *out* of Grimheim. | DESIGN.md §4 | pendulum + passive +1 move (`Hero.php:244`); push uses `canStopOn`. **Push always deals 1 damage regardless of destination** — matches card text | ✅ |
+| R.22.4 | **Wrecking Ball** details — pendulum/swap, +1 Move passive, may push into Grimheim (deals 1 damage), cannot push *out* of Grimheim. | DESIGN.md §4 | pendulum + passive +1 move (`Hero.php:244`); push uses `canStopOn`. Damage (1) comes first, in `Op_move`, with Boldur stepped in; a kill or knock-out skips the push. A hero pushed into Grimheim goes home, a monster enters Grimheim (town pieces) (BGA #257127) | ✅ |
 | R.22.5 | **Event deck reshuffles when exhausted.** | DESIGN.md §5 | `autoreshuffle_custom` (`Game.php:65`) | ✅ |
-| R.22.6 | **Hero card effects CAN push monsters/characters into Grimheim** (Kick, Wrecking Ball). | DESIGN.md §6 | **BUG**: `Op_moveMonster.php:106` explicitly strips Grimheim hexes from push targets — contradicts designer Kick ruling | ❌ |
+| R.22.6 | **Hero card effects CAN push monsters/characters into Grimheim** (Kick, Wrecking Ball). | DESIGN.md §6 | Wrecking Ball done (`Op_c_wrecking`, BGA #257127). **BUG** (Kick): `Op_moveMonster.php:106` explicitly strips Grimheim hexes from push targets — contradicts designer Kick ruling | ❌ |
 | R.22.7 | **Event discard pile is face up** (public). | DESIGN.md §7 | standard top-card-visible stack; no hide flag (`Board.scss:298`) | ✅ |
 | R.22.8 | **Stitching cross-tableau repair.** | DESIGN.md §8 | `Op_removeDamage.php:31` extends to adjacent heroes | ✅ |
 | R.22.9 | **Windbite chain** — every rune adds another die; runes STAY on table. | DESIGN.md §9 | `countNewRunes` + high-water-mark in `addRoll` (`Game.php:561`) | ✅ |

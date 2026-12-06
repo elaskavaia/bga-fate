@@ -411,6 +411,7 @@ final class Op_moveTest extends AbstractOpTestCase {
         $this->dispatchAll(); // run the step; the push phase becomes the current prompt
 
         $this->assertEquals("hex_12_8", $this->getHeroHex(), "Boldur stepped into the occupied hex");
+        $this->assertEquals(1, $this->game->getMonster("monster_goblin_1")->getDamage(), "damage lands before the push (BGA #257127)");
 
         $wrecking = $this->findAnyQueuedOp("c_wrecking");
         $this->assertNotNull($wrecking, "push phase is queued");
