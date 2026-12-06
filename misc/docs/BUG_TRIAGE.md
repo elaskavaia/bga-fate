@@ -62,6 +62,8 @@ Priority (set on triage, revisit each run): **P1** error / stuck UI, or a cheap 
 
 ### Waiting for deploy (fixed on main, not tagged)
 
+- [x] P2 **#235051 Wrecking Ball on all movement.** FIXED on main 2026-12-05, not deployed. FORUM.md designer: "Yes, it is always active" (asked about Seek Shelter). Filtered `Op_move` now runs in step mode when Wrecking Ball is on the tableau: the filter limits only the end hex, a step is offered only if a location stays reachable (`canEndInFilter`), "End Move" only on a filter hex. Also fixed: Boldur's own hex was offered as a push target with 2+ steps left. Treetreader dropped from scope (not Boldur's card). Tests `Campaign_BoldurAbilityTest::testWreckingBallOnSeekShelter*`, `::testWreckingBallNeverTargetsBoldursOwnHex`. NOTE: the "stuck, End Move anyway" fallback is untested; a single legal step auto-resolves (no click). Server only, not browser-verified.
+
 
 ### Confirmed, older
 
@@ -70,7 +72,6 @@ Priority (set on triage, revisit each run): **P1** error / stuck UI, or a cheap 
 
 ### Open / Info needed
 
-- [ ] P2 **#235051 Wrecking Ball on all movement.** FORUM.md designer: "Yes, it is always active". Unfiltered moves done; filtered (Seek Shelter, Treetreader) still missing, on [TODO.md](TODO.md). **Confirmed** 2026-11-08 (known gap, no test).
 - [ ] P3 **#255225 Share Gold not available.** Not implemented: `#shareGold` commented out in [misc/op_material.csv](../op_material.csv), [TODO.md](TODO.md) "Share Gold - non-interactive". [RULES.md:189](RULES.md#L189) "You may give or receive gold (yellow) from any adjacent hero." Known, on [TODO.md](TODO.md) Low priority; Victoria: not implemented yet. **Confirmed** 2026-11-07 (known gap, no test). Table 943996516.
 - [ ] P3 **#255224 Cannot choose hero in multiplayer.** Heroes shuffled in [Game.php](../../modules/php/Game.php) setup (`bgaShuffle(range(1, 4))`); only the solo option 100 picks a hero. [RULES.md:143](RULES.md#L143) "Each player chooses one of the hero decks". Victoria: random for now, added to [TODO.md](TODO.md) Low priority. **Confirmed** 2026-11-07 (known gap, no test). Table 943996516.
 

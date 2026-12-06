@@ -88,10 +88,10 @@ class Campaign_BoldurAbilityTest extends CampaignBaseTest {
     // Boldur came from); "character" includes heroes; cannot push out of Grimheim.
 
     /** Move Boldur to a plains hex outside Grimheim and arm the Wrecking Ball card. */
-    private function placeWreckingBallI(): void {
+    private function placeWreckingBallI(string $hex = "hex_7_9"): void {
         $color = $this->getActivePlayerColor();
         $this->game->tokens->moveToken("card_ability_4_7", "tableau_$color");
-        $this->game->tokens->moveToken($this->heroId, "hex_7_9");
+        $this->game->tokens->moveToken($this->heroId, $hex);
         $this->game->hexMap->invalidateOccupancy();
     }
 
@@ -313,6 +313,57 @@ class Campaign_BoldurAbilityTest extends CampaignBaseTest {
         $hero = $this->game->getHero($this->getActivePlayerColor());
         $this->assertContains("actionAttack", $hero->getActionsTaken(), "attack action spent");
         $this->assertNotContains("actionMove", $hero->getActionsTaken(), "move action untouched");
+    }
+
+    /** Boldur on plains 2 steps south of Temple Ruins (hex_12_4), Seek Shelter played with Wrecking Ball I. */
+    private function playSeekShelterWithWreckingBall(string $hex = "hex_12_6"): void {
+        $color = $this->getActivePlayerColor();
+        $this->placeWreckingBallI($hex);
+        $seekShelter = "card_event_4_37_1";
+        $this->seedHand($seekShelter, $color);
+        $this->respond($seekShelter);
+        $this->confirmCardEffect();
+    }
+
+    /** BGA #235051: Seek Shelter may push a character off a plain hex on the way, as long as the move ends in a location. */
+    public function testWreckingBallOnSeekShelterPushesOnTheWayIntoLocation(): void {
+        $troll = "monster_troll_1";
+        $this->game->getMonster($troll)->moveTo("hex_12_5", "");
+        $this->playSeekShelterWithWreckingBall();
+
+        $this->assertValidTarget("hex_12_5", "occupied plain hex on the way to Temple Ruins");
+        $this->respond("hex_12_5");
+        $this->assertOperation("c_wrecking");
+        $this->respond("hex_13_5");
+        // No "End Move" on the plain hex, so the single step left into Temple Ruins resolves on its own.
+        $this->assertEquals("hex_12_4", $this->tokenLocation($this->heroId), "Boldur ended in Temple Ruins");
+        $this->assertEquals("hex_13_5", $this->tokenLocation($troll));
+        $this->assertEquals(1, $this->countDamage($troll));
+        $this->assertEquals(0, $this->game->getHero($this->getActivePlayerColor())->getNumberOfMoves());
+    }
+
+    /**
+     * BGA #235051: a step (free or occupied) that leaves no location within the remaining move is not
+     * offered; an occupied location hex is, and so is a free hex from which Boldur can push into it.
+     */
+    public function testWreckingBallOnSeekShelterSkipsDeadEndHexes(): void {
+        $this->game->getMonster("monster_troll_1")->moveTo("hex_12_7", "");
+        $this->game->getMonster("monster_troll_2")->moveTo("hex_12_4", "");
+        $this->playSeekShelterWithWreckingBall();
+
+        $this->assertValidTarget("hex_12_4", "occupied Temple Ruins hex");
+        $this->assertValidTarget("hex_12_5");
+        $this->assertNotValidTarget("hex_12_7", "occupied hex 3 steps from any location");
+        $this->assertNotValidTarget("hex_13_6", "free hex 2 steps from any location");
+    }
+
+    /** BGA #235051 review: Boldur's own hex is never a Wrecking Ball target, in a normal move or in Seek Shelter. */
+    public function testWreckingBallNeverTargetsBoldursOwnHex(): void {
+        $this->placeWreckingBallI();
+        $this->assertNotValidTarget("hex_7_9", "action move");
+
+        $this->playSeekShelterWithWreckingBall("hex_12_4");
+        $this->assertNotValidTarget("hex_12_4", "Seek Shelter standing in Temple Ruins");
     }
 
     // --- Wrecking Ball II (card_ability_4_8) ---

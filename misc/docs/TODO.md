@@ -38,7 +38,7 @@ Surfaced by the 7-agent code-review pass against [RLIST.md](RLIST.md). Cross-ref
 #### Missing rules / unimplemented options
 
 - [ ] **R.14.1 — No player choice on monster attack resolution order.** [Op_monsterAttackAll.php:24–44](../../modules/php/Operations/Op_monsterAttackAll.php#L24) auto-buckets by hero hex with no prompt. Rule (RULES.md:284): "In whichever order the players decide". Matters when ≥2 monsters attack the same hero and chain effects (Trollkin adjacency, KO timing) depend on order. Distinct from R.14.2 (which monster picks which hero); this one is which monster goes first.
-- [ ] **Wrecking Ball on filtered moves** (Seek Shelter, Treetreader). Designer (FORUM.md): "Yes, it is always active"; only unfiltered moves let Boldur enter occupied areas (BGA #235051).
+- [x] **Wrecking Ball on filtered moves** (Seek Shelter; Treetreader is not Boldur's card). FIXED 2026-12-05, see BUG_TRIAGE.md (BGA #235051).
 - [ ] **R.21.3 — No gameoption for "skip starting kit"** (start with no gold, mana, or hand). [gameoptions.json](../../gameoptions.json) has only options 100/101/102.
 - [ ] **R.21.4 — No gameoption for "start one step up on upgrade-cost track"** to make upgrades more expensive. Same file.
 

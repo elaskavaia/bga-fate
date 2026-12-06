@@ -32,8 +32,10 @@ use Bga\Games\Fate\OpCommon\CountableOperation;
  *
  * Step mode is on when routing matters (hasStepIncentive: MA_PREF_CONFIRM_MOVE
  * preference, Wrecking Ball on the tableau, a quest_on=TStep quest, or a tableau
- * card reacting per step) and there is no destination filter - filtered moves
- * stay one-click for now (see PLAN_WRECKING_MOVE.md open question).
+ * card reacting per step). A filtered move steps only with Wrecking Ball (Boldur's
+ * Seek Shelter, BGA #235051): any hex may be crossed or pushed into on the way, but
+ * a step is offered only if the filter can still be reached, and "End Move" only
+ * on a filter hex.
  *
  * "Move X" is always "up to X" per DESIGN.md #11 (designer-confirmed). All
  * reachable distances 1..count are offered; the player picks how far to go.
@@ -69,6 +71,9 @@ class Op_move extends CountableOperation {
 
     function getPrompt() {
         if ($this->isStepMode()) {
+            if (!$this->matchesFilter($this->game->getHero($this->getOwner())->getHex())) {
+                return clienttranslate('Choose next step (${count} left)');
+            }
             return clienttranslate('Choose next step or end the move (${count} left)');
         }
         return clienttranslate("Choose where to move");
@@ -85,31 +90,23 @@ class Op_move extends CountableOperation {
 
         $targets = [];
         if ($remaining > 0) {
-            $reachable = $this->game->hexMap->getReachableHexes($hero->getHex(), $remaining, $hero);
-
-            $filter = $this->getParam(0, "");
-            if ($filter === "locationOnly") {
-                $reachable = array_filter(
-                    $reachable,
-                    fn($_dist, $hexId) => $this->game->hexMap->getHexNamedLocation($hexId) !== "",
-                    ARRAY_FILTER_USE_BOTH
-                );
-            } elseif ($filter !== "") {
-                $reachable = array_filter(
-                    $reachable,
-                    fn($_dist, $hexId) => $this->game->hexMap->getHexTerrain($hexId) === $filter ||
-                        $this->game->hexMap->getHexNamedLocation($hexId) === $filter,
-                    ARRAY_FILTER_USE_BOTH
-                );
-            }
-            $targets = array_keys($reachable);
-
+            $heroHex = $hero->getHex();
+            $costs = $this->game->hexMap->getReachableHexes($heroHex, $remaining, $hero);
             if ($stepMode && $hero->getWreckingCard() !== null) {
-                $targets = array_merge($targets, $this->getWreckingTargets($remaining));
+                $costs += $this->getWreckingTargets($heroHex, $remaining);
+                unset($costs[$heroHex]); // occupied by the hero himself, reachable via a 1-step approach
             }
+            $targets = array_keys(
+                array_filter(
+                    $costs,
+                    fn($cost, $hex) => $stepMode ? $this->canEndInFilter($hex, $remaining - $cost) : $this->matchesFilter($hex),
+                    ARRAY_FILTER_USE_BOTH
+                )
+            );
         }
-        // Offer the early-stop only after at least one step (keeps the "move at least 1 area" minimum).
-        if ($stepMode && $this->getMoved() >= 1) {
+        // Offer the early-stop only after at least one step (keeps the "move at least 1 area" minimum),
+        // and only where the filter allows the move to end - unless the hero is stuck.
+        if ($stepMode && $this->getMoved() >= 1 && ($this->matchesFilter($hero->getHex()) || !$targets)) {
             $targets["endOfMove"] = ["q" => 0, "name" => clienttranslate("End Move")];
         }
         return $targets;
@@ -206,16 +203,49 @@ class Op_move extends CountableOperation {
             "count" => (int) $this->getCount() - $stepsUsed,
             "moved" => $this->getMoved() + $stepsUsed,
             "reason" => $this->getReason(),
+            "params" => $this->getParams(),
         ]);
     }
 
     /**
-     * Step mode: routing matters and there is no destination filter (filtered moves stay one-click).
+     * Step mode: routing matters. A filtered move steps only for Wrecking Ball (BGA #235051, designer:
+     * "always active"); the filter then limits where the move may end, not the hexes on the way.
      * Sticky once the loop started: an incentive can disappear mid-move (a TStep quest completes and
      * leaves the deck top), and dropping to one-click there would strand the player with no "End Move".
      */
     protected function isStepMode(): bool {
-        return $this->getParam(0, "") === "" && ($this->getMoved() >= 1 || $this->hasStepIncentive());
+        if ($this->getParam(0, "") !== "" && $this->game->getHero($this->getOwner())->getWreckingCard() === null) {
+            return false;
+        }
+        return $this->getMoved() >= 1 || $this->hasStepIncentive();
+    }
+
+    private function matchesFilter(string $hex): bool {
+        $filter = $this->getParam(0, "");
+        $hexMap = $this->game->hexMap;
+        return match ($filter) {
+            "" => true,
+            "locationOnly" => $hexMap->getHexNamedLocation($hex) !== "",
+            default => $hexMap->getHexTerrain($hex) === $filter || $hexMap->getHexNamedLocation($hex) === $filter,
+        };
+    }
+
+    /** True if a move standing on $hex with $steps left can still end on a hex matching the filter. */
+    private function canEndInFilter(string $hex, int $steps): bool {
+        if ($this->matchesFilter($hex)) {
+            return true;
+        }
+        if ($steps <= 0) {
+            return false;
+        }
+        $hero = $this->game->getHero($this->getOwner());
+        $next = $this->game->hexMap->getReachableHexes($hex, $steps, $hero) + $this->getWreckingTargets($hex, $steps);
+        foreach (array_keys($next) as $nextHex) {
+            if ($this->matchesFilter($nextHex)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /**
@@ -258,18 +288,18 @@ class Op_move extends CountableOperation {
 
     /**
      * Wrecking Ball targets: occupied hexes the hero can reach and move into within $remaining -
-     * adjacent to the current hex, or to any hex reachable with remaining-1 steps (the move-in
+     * adjacent to $fromHex, or to any hex reachable with remaining-1 steps (the move-in
      * itself costs 1). Grimheim is excluded: it is not an "occupied area" (designer ruling),
      * and a hex inside it cannot serve as an approach either (entering ends the move).
      * From inside Grimheim (one area) the first step out may wreck any area adjacent to it (BGA #257127).
+     * @return array<string, int> hex => steps used to move in (sources come in BFS order, so the first is the cheapest)
      */
-    private function getWreckingTargets(int $remaining): array {
+    private function getWreckingTargets(string $fromHex, int $remaining): array {
         $hero = $this->game->getHero($this->getOwner());
         $hexMap = $this->game->hexMap;
-        $heroHex = $hero->getHex();
-        $sources = $hexMap->isInGrimheim($heroHex) ? array_fill_keys($hexMap->getHexesInGrimheim(), 0) : [$heroHex => 0];
+        $sources = $hexMap->isInGrimheim($fromHex) ? array_fill_keys($hexMap->getHexesInGrimheim(), 0) : [$fromHex => 0];
         if ($remaining > 1) {
-            $sources += $hexMap->getReachableHexes($heroHex, $remaining - 1, $hero);
+            $sources += $hexMap->getReachableHexes($fromHex, $remaining - 1, $hero);
         }
         $targets = [];
         foreach ($sources as $from => $dist) {
@@ -284,11 +314,11 @@ class Op_move extends CountableOperation {
                     continue;
                 }
                 if ($hexMap->getCharacterOnHex($hex) !== null) {
-                    $targets[$hex] = true;
+                    $targets[$hex] = $dist + 1;
                 }
             }
         }
-        return array_keys($targets);
+        return $targets;
     }
 
     /** Closest reachable hex adjacent to the Wrecking Ball target, to walk to before moving in. */
