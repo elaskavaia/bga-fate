@@ -431,6 +431,107 @@ class Campaign_BjornEquipTest extends CampaignBaseTest {
         $this->assertEquals(0, $this->countDamage($this->heroId));
     }
 
+    // --- Throwing Axes (card_equip_1_17, two copies since BGA #259388) ---
+    // quest_r=in(forest):spendAction(actionPractice):gainEquip, r=spendUse:spendDurab:3roll(adj), durability 2.
+
+    private function completeThrowingAxesQuest(string $axes): void {
+        $this->game->tokens->moveToken($this->heroId, "hex_5_11"); // forest
+        $this->respond("completeQuest");
+        $this->assertOperation("completeQuest");
+        $this->assertValidTarget($axes);
+        $this->respond($axes);
+        $this->confirmGainEquip();
+    }
+
+    /** A new turn frees the practice action slot again. */
+    private function resetActionSlots(): void {
+        $color = $this->getActivePlayerColor();
+        $this->game->tokens->moveToken("marker_{$color}_1", "aslot_{$color}_empty_1");
+        $this->game->tokens->moveToken("marker_{$color}_2", "aslot_{$color}_empty_2");
+    }
+
+    /** One hit out of 3 dice; Bjorn Hero I's roll prompt is dismissed. */
+    private function throwAxes(string $axes): void {
+        $this->seedRand([5, 1, 1]);
+        $this->respond($axes);
+        $this->skipUseCard("card_hero_1_1");
+    }
+
+    public function testSecondThrowingAxesBecomesQuestAndCanBeGained(): void {
+        $color = $this->getActivePlayerColor();
+        $first = "card_equip_1_17_1";
+        $second = "card_equip_1_17_2";
+        $this->seedDeck("deck_equip_$color", [$first, $second, "card_equip_1_16"]);
+
+        $this->completeThrowingAxesQuest($first);
+        $this->assertEquals("tableau_$color", $this->tokenLocation($first));
+        $this->assertEquals($second, $this->game->tokens->getTokenOnTop("deck_equip_$color")["key"], "second copy is the next quest");
+
+        $this->resetActionSlots();
+        $this->completeThrowingAxesQuest($second);
+
+        $this->assertEquals("tableau_$color", $this->tokenLocation($second));
+        $this->assertEquals("tableau_$color", $this->tokenLocation($first));
+        $this->assertEquals("card_equip_1_16", $this->game->tokens->getTokenOnTop("deck_equip_$color")["key"]);
+    }
+
+    public function testBothThrowingAxesUsableOncePerTurnEach(): void {
+        $color = $this->getActivePlayerColor();
+        $first = "card_equip_1_17_1";
+        $second = "card_equip_1_17_2";
+        $this->game->tokens->moveToken($first, "tableau_$color");
+        $this->game->tokens->moveToken($second, "tableau_$color");
+        $this->game->tokens->moveToken($this->heroId, "hex_7_9");
+        $brute = "monster_brute_1"; // health 3, survives both throws
+        $this->game->getMonster($brute)->moveTo("hex_7_8", "");
+
+        $this->assertValidTarget($first);
+        $this->assertValidTarget($second);
+        $this->throwAxes($first);
+        $this->assertEquals(1, $this->countDamage($brute));
+
+        $this->assertNotValidTarget($first, "used copy is not offered again this turn");
+        $this->assertValidTarget($second, "the other copy is still usable");
+        $this->assertEquals(1, $this->countDamage($first));
+        $this->assertEquals(0, $this->countDamage($second));
+
+        $this->throwAxes($second);
+
+        $this->assertEquals(2, $this->countDamage($brute));
+        $this->assertEquals(1, $this->countDamage($second));
+        $this->assertNotValidTarget($first);
+        $this->assertNotValidTarget($second);
+    }
+
+    /** Legacy id from tables started before BGA #259388: a single card_equip_1_17 with no copy index, on top of the equip deck. */
+    private function seedLegacyThrowingAxes(): string {
+        $legacy = "card_equip_1_17";
+        $this->game->tokens->moveToken("card_equip_1_17_1", "limbo");
+        $this->game->tokens->moveToken("card_equip_1_17_2", "limbo");
+        $this->game->tokens->createToken($legacy, "limbo");
+        $this->seedDeck("deck_equip_" . $this->getActivePlayerColor(), [$legacy, "card_equip_1_16"]);
+        return $legacy;
+    }
+
+    /** Legacy id from tables started before BGA #259388. */
+    public function testLegacyThrowingAxesQuestAndUse(): void {
+        $color = $this->getActivePlayerColor();
+        $legacy = $this->seedLegacyThrowingAxes();
+
+        $this->completeThrowingAxesQuest($legacy);
+        $this->assertEquals("tableau_$color", $this->tokenLocation($legacy));
+        $this->assertEquals("card_equip_1_16", $this->game->tokens->getTokenOnTop("deck_equip_$color")["key"]);
+
+        $this->game->tokens->moveToken($this->heroId, "hex_7_9");
+        $brute = "monster_brute_1";
+        $this->game->getMonster($brute)->moveTo("hex_7_8", "");
+        $this->throwAxes($legacy);
+        $this->assertEquals(1, $this->countDamage($brute), "legacy axes roll against the adjacent brute");
+
+        $this->assertEquals(1, $this->countDamage($legacy));
+        $this->assertNotValidTarget($legacy);
+    }
+
     public function testTrollbaneNotOfferedAgainstNonTrollkin(): void {
         $trollbane = "card_equip_1_22";
         $color = $this->getActivePlayerColor();

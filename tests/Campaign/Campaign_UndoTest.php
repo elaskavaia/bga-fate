@@ -125,6 +125,26 @@ class Campaign_UndoTest extends CampaignBaseTest {
         $this->assertValidTarget("completeQuest");
     }
 
+    /** Legacy id from tables started before BGA #259388: undo at the gain prompt puts the single card_equip_1_17 back on the pile. */
+    public function testUndoAtTheGainPromptRewindsLegacyThrowingAxesQuest(): void {
+        $legacy = "card_equip_1_17";
+        $this->game->tokens->createToken($legacy, "limbo");
+        $this->seedDeck("deck_equip_$this->color", [$legacy, "card_equip_1_16"]);
+        $this->game->tokens->moveToken($this->heroId, "hex_5_11"); // forest
+        $this->rearmTurnStart();
+
+        $this->respond("completeQuest");
+        $this->respond($legacy);
+        $this->assertOperation("gainEquip");
+
+        $this->undo();
+
+        $this->assertSame($legacy, $this->game->tokens->getTokenOnTop("deck_equip_$this->color")["key"], "the quest card is back on top");
+        $this->assertSame("turn", $this->opType());
+        $this->assertValidTarget("completeQuest");
+        $this->assertSame([], $this->game->getHero($this->color)->getActionsTaken(), "the practice action is refunded");
+    }
+
     /** Gaining an ability reveals the next card of the ability pile, so it is a barrier and undo cannot hide it again. */
     public function testUndoAfterGainingAnAbilityKeepsTheRevealedCard(): void {
         $deck = "deck_ability_$this->color";
