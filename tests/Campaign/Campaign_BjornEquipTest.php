@@ -281,7 +281,7 @@ class Campaign_BjornEquipTest extends CampaignBaseTest {
         $this->assertEquals("hex_5_9", $this->tokenLocation($brute));
     }
 
-    /** BGA #251305: only the prevention prompt is dropped - an attack prompt still re-queues showing disabled cards. */
+    /** BGA #251305: only the prevention prompt is dropped - an attack prompt still re-queues while a card is playable, showing disabled cards too. */
     public function testAttackPromptRequeuedWithDisabledCard(): void {
         $quiver = "card_equip_1_18";
         $blackArrows = "card_equip_1_20"; // 0 arrows - shown but not playable

@@ -332,6 +332,34 @@ class Campaign_EmblaAbilityTest extends CampaignBaseTest {
         $this->assertEquals($manaBefore - 3, $this->countTokens("crystal_green", $riposte), "3 mana spent");
     }
 
+    /** BGA #260457: Riposte kills the attacker, so the chained prompt with nothing left playable is skipped. */
+    public function testRiposteKillSkipsEmptyRetaliationPrompt(): void {
+        $color = $this->getActivePlayerColor();
+        $riposte = "card_ability_3_3";
+        $retaliation = "card_event_3_31_1";
+        $this->seedHand($retaliation, $color);
+
+        $this->game->tokens->moveToken($this->heroId, "hex_7_9");
+        $troll = "monster_troll_1";
+        $this->game->getMonster($troll)->moveTo("hex_7_8", "");
+        $this->game->effect_moveCrystals("supply_red", "red", 5, $troll, ["message" => ""]);
+
+        $this->seedRand([5, 5, 5, 5, 1, 1, 1, 1, 1, 1]);
+        $this->respond("actionPractice");
+        $this->respond("actionFocus");
+        $this->skipOp("turn");
+        $this->skipOp("drawEvent");
+
+        $this->assertOperation("useCard");
+        $this->assertValidTarget($riposte);
+        $this->assertValidTarget($retaliation);
+        $this->respond($riposte);
+
+        $this->assertEquals("supply_monster", $this->tokenLocation($troll), "Troll killed by Riposte counter-damage");
+        $this->assertOperation("turn");
+        $this->assertEquals("hand_$color", $this->tokenLocation($retaliation));
+    }
+
     // Riposte adjacency gate (BGA #233845) is covered by Op_preventDamageTest
     // (adjacent -> offered, non-adjacent -> not, plain preventDamage -> not gated).
     // A full-turn campaign repro is finicky: the monster move phase runs first and a

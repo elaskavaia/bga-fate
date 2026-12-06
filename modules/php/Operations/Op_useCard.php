@@ -62,6 +62,14 @@ class Op_useCard extends Operation {
         return parent::canSkip();
     }
 
+    /** A chained prompt can lose its last playable card while queued, e.g. Riposte kills the attacker (BGA #260457). */
+    public function canResolveAutomatically() {
+        if ($this->getDataField("excluded") && $this->noValidTargets()) {
+            return true;
+        }
+        return parent::canResolveAutomatically();
+    }
+
     function getPossibleMoves() {
         /** @var Trigger[] $triggers */
         $triggers = $this->getTriggers();

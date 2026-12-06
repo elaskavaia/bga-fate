@@ -280,7 +280,7 @@ If `on` is empty, the card is a free-action play (no "once per turn" cap unless 
 
 For bespoke cards with per-event hooks, `Card::onTrigger` walks most-specific → least-specific and calls the first matching `on<TriggerName>()`.
 
-**Dispatch.** `CardGeneric::onTrigger` checks `canBePlayed`, then `promptUseCard` queues (or extends) a single dedup'd `useCard` op per trigger. All cards matching anywhere in the chain share one prompt - e.g. during an attack roll, `on=TRoll` and `on=TActionAttack` cards appear together.
+**Dispatch.** `CardGeneric::onTrigger` checks `canBePlayed`, then `promptUseCard` queues (or extends) a single dedup'd `useCard` op per trigger. All cards matching anywhere in the chain share one prompt - e.g. during an attack roll, `on=TRoll` and `on=TActionAttack` cards appear together. After a card is played the prompt re-queues with that card in `excluded` so the player may chain another; a chained prompt skips itself if nothing in it is playable when it comes up (BGA #260457).
 
 **Where triggers are queued (operation → Trigger → description):**
 

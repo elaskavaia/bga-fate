@@ -38,7 +38,7 @@ In the latest deployed tag -> **Fixed**. Committed/tagged but that tag not deplo
 
 ## Bug triage last checked
 
-**2026-11-22 21:09 EST** - only triage BGA reports created/updated after this time; bump this line to `date` at run start after each run.
+**2026-12-05 19:05 EST** - only triage BGA reports created/updated after this time; bump this line to `date` at run start after each run.
 
 ## Tracked bugs
 
@@ -59,6 +59,17 @@ Priority (set on triage, revisit each run): **P1** error / stuck UI, or a cheap 
 - [ ] P2 **#252286 Tiara pass-through pickup.** Test `Campaign_AlvaQuestTest::testTiaraPassingThroughDarkForestMidMove`. FORUM.md "## Alva - Tiara in the Dark Forest": "if you are in the Dark Forest at any time, you may find it". FIX: `quest_on=TStep` + genmat. Edge: starting in the forest without moving.
 - [ ] P2 **#254830 Seek Shelter playable with no location in reach, then fizzles.** Test `Campaign_Bug254830Test::testSeekShelterWithNoLocationInReachIsPlayedForNothing`. [FORUM.md:3326](FORUM.md#L3326) "you must end in the location". `mcount==0` makes the filtered move skippable so it is never void. FIX: filtered Op_move is void with no target (Treetreader same). Open: may a card with no legal effect be played.
 - [ ] P2 **#256311 Stitching ignores heroes elsewhere in Grimheim.** Test `Campaign_BjornStitchingGrimheimTest::testStitchingIInGrimheimIgnoresDamagedHeroOnNonAdjacentGrimheimHex`. [RULES.md](RULES.md) "Grimheim": "Heroes inside Grimheim are considered to be adjacent to each other". `Op_removeDamage::getAdjacentHeroes` uses plain `getHexesInRange(hex, 1)`. FIX: in Grimheim scan all Grimheim hexes; outside, skip Grimheim hexes (mirror bug, untested). Consider a shared HexMap helper after auditing `getHexesInRange(..., 1)` callers. Unproven that both heroes were in Grimheim on the table.
+- [x] P3 **#260457 Empty "Cannot be used now" prompt after a Riposte kill.** FIXED: [Op_useCard](../../modules/php/Operations/Op_useCard.php) `canResolveAutomatically()` auto-skips a chained prompt (`excluded` set) once nothing in it is playable (Riposte counter-damage killed the Troll after `dropPreventionPrompt()` had kept the prompt for Retaliation). First (non-chained) prompt unchanged. Test `Campaign_EmblaAbilityTest::testRiposteKillSkipsEmptyRetaliationPrompt`. UX expectation, no rules citation. NOTE: reverses the #251305 "chained prompt keeps showing greyed cards" behavior for the all-greyed case, any trigger. Report still Open (status not posted).
+- [ ] P2 **#259388 Bjorn has 1 Throwing Axes, the deck has 2.** `EN_Bjorn_Fronts.txt` (bga-assets) lists Throwing Axes twice; [card_equip_material.csv](../card_equip_material.csv) has one row and no copy mechanism for equipment. Alva/Embla Throwing cards are single. No test (data). Report still Open.
+- [ ] P3 **#260070 "insureance" typo on Mining Equipment.** [card_equip_material.csv:56](../card_equip_material.csv#L56). Report still Open.
+- [ ] P1 **#260634 Ability/equipment piles show no top card on old browsers.** [Board.scss](../../src/css/Board.scss) pile rule shows the top card only via `:not(:has(~ .card))`, all others `display: none`; no `:has()` (Mypal, Firefox < 121 incl. ESR 115) hides every pile card, so no upgrade pick from the pile. FIX: selector without `:has()` (e.g. `:last-child` if the card is last). Code reading, not browser-verified. Report still Open.
+
+### Waiting for deploy (fixed on main, not tagged)
+
+- [ ] **#259264 Game cannot load after undo.** Fixed by e7793d3 (Victoria confirmed): framework `undoRestorePoint` handler needs `bgaPlayerScores`. Report still Open, do not flip until told.
+
+### Confirmed, older
+
 - [ ] P2 **#257126 Repair effects strip Smiterbiter's stored crystals.** Ruling (Victoria 2026-11-21): Smiterbiter stores crystals, not damage, so mend does not apply. Test `Campaign_Bug257126Test::testGrimheimMendStripsSmiterbiterStoredDamage`. Stored excess uses the red damage crystals; `Op_removeDamage::getCandidates()` / `damageOn()` count every card. Also hit (untested): Stitching `repairCard(adj)`, Sewing `removeDamage(all)`, Durability `repairCard(max)`. FIX: exclude it in `getCandidates` and `damageOn` (better: a card flag/hook like `isRepairable()` instead of a hardcoded id like `CARD_TUNIC`).
 
 
@@ -72,7 +83,8 @@ Priority (set on triage, revisit each run): **P1** error / stuck UI, or a cheap 
 - [ ] P3 **#251306 Equipment pile shows old top card after demote (client).** Info needed. Lead: `slideAndPlace` returns early when the parent is unchanged, so a cycled pile does not reorder. Reporter: happens after cycling the whole deck, F5 fixes it. No JS test yet.
 - [ ] **#236791 Sweeping Strike re-kills the same monsters.** Re-entry hypothesis DISPROVED (`Campaign_BoldurSweepTest::testSweepMultiKillScoresEachMonsterOnce`, `spendsExcess` survives the queue). Untested: 4-player, Sweeping II + Rapid Strike II. Ask: exact log lines, did XP/gold really rise, Smiterbiter in play. Table 893045130. **Info needed** 2026-11-08 (asked move number, gold rise, Boldur cards in play). Possible link (unproven): the #254509 fix (31cd3dc, live in v261122-0238) stops sweep/pierce overkill outside an attack action, so sweeps repeating on later free-action damage would be gone; if the reporter answers, check against that first.
 - [ ] **#257845 Bone Bane Bow splash missed after a Draugr kill.** Not reproduced: `Campaign_Bug257845Test::testBoneBaneBowDamagesForestSkeletonWhenDraugrKilled` passes (correct behavior, regression test). Leads: optional TActionAttack prompt skipped, or not an attack action. **Info needed** 2026-11-21. Table 951622449. 2026-11-22 reporter: regular Attack action (log confirms), remembers no prompt; roll had 1 rune (side 3, `Game::countRunes`). The kill also completed the Quiver quest (gainEquip mid-attack), still not reproduced: `testBoneBaneBowDamagesForestSkeletonWhenDraugrKillCompletesQuiverQuest` passes, bow prompt comes before the kill and the quest. Remaining lead: optional bow prompt passed or skipped. Reporter also asked for a pop-up dialog or key shortcuts instead of top-bar prompts (feature ask, not filed).
-- [ ] **#236519 / #235314 No way to back out of a targeting prompt (event card, Move without stepping).** Likely nothing to undo (turn 1, draw barrier). #236519 -> **Works for me** 2026-11-10 (reporter no longer remembers). #235314 still open.
+- [ ] **#259939 Table will not open ("BGA service error", ref GS14 02/12 08:45:03).** No studio error for table 954882767 (90d), likely platform. Proposed: Info needed (does it load now). Status not posted.
+- [ ] P2 **#257127 Wrecking Ball on the first step out of Grimheim.** Reopened by Victoria 2026-12-05 after the reporter cited a designer ruling "always active" (BGG thread 3804620, not read: do not visit BGG). Card text: "Boldur may move into occupied areas. Deal 1 damage to that character and move it 1 area." Current code (44d30e2) steps out of Grimheim first. Pushed monster may land in Grimheim (1 area away), costing a town piece; only forced if it is the only legal area. No test.
 
 ### Unreported / follow-ups
 
@@ -91,6 +103,8 @@ Priority (set on triage, revisit each run): **P1** error / stuck UI, or a cheap 
 ## Triage run log
 
 Short log of each run: date, reports touched, outcome.
+
+- **2026-12-05** - No status changes posted (Victoria: hold). #260457 agent test green (Confirmed pending post). #259388, #260070, #260634 causes found (data / typo / CSS `:has()`). #259264 fixed by e7793d3, waiting for deploy. #259939 no server trace. #257127 reporter cites a BGG designer ruling, Victoria to decide. Suggestions #260458 (end when all monsters dead), #260455 (auto-play Raven's Claw) left Awaiting. #260489 closed by its reporter. #235314 now Fixed on BGA, entry removed. Error log 7d: only known noise (crawler `action_resolve`, "Multiple conceder", greyed-card rejections), no frontend errors. Marker bumped.
 
 - **2026-11-22** - No Waiting-for-deploy or Open rows. #256311 reporter thanks only. #257845 reporter reply (regular attack, no prompt remembered): Quiver-quest lead not reproduced (agent test added, green, correct behavior), still **Info needed**, asked whether the bow prompt showed at move 30 and to file the pop-up idea as a suggestion. #257127 reporter disputes the Not a bug ruling (Wrecking Ball is passive, exiting Grimheim is not interacting); stays **Not a bug**, comment quotes RULES.md "Grimheim" and the designer (BGG 3431404, "inside one of the houses"), points to BGG for an official ruling. Error log 7d: v261122-0238 recheck clean, only 810694 greyed-card rejection (1 event per release); new frontend 811635 `cardFlip` null front node (1 event, old release, tracked above); bga-autofit and module-load errors are cross-game noise. Marker bumped.
 - **2026-11-21 (deploy)** - Deployed **v261122-0238** (Studio smoke test table 1007166): #257482, #251884, #254509, #252119 Confirmed -> **Fixed** (template comment); internal #257127 (report stays Not a bug) shipped. No Waiting-for-deploy or Open rows, no new player activity since 19:59. Fresh release, recheck the Release breakdown next run. Marker bumped.
