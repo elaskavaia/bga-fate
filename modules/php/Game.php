@@ -935,6 +935,11 @@ class Game extends Base {
         $this->gamestate->jumpToState(StateConstants::STATE_GAME_DISPATCH);
     }
 
+    function debug_move(string $token, string $location) {
+        $this->tokens->dbSetTokenLocation($token, $location, 0, "");
+        $this->gamestate->jumpToState(StateConstants::STATE_GAME_DISPATCH);
+    }
+
     /** Place a row of monsters with varied HP / damage so the HP ring renders for visual check. */
     function debug_showHpRing() {
         $samples = [
