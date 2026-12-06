@@ -840,4 +840,19 @@ final class GameTest extends TestCase {
         $this->assertSame($startingColor, $ordered[0]);
         $this->assertCount(count($allColors), $ordered);
     }
+
+    /** The framework's built-in undoRestorePoint handler reads bgaPlayerScores[player_id]; without it the client crashes. */
+    public function testSendReloadAllNotificationCarriesPlayerScores(): void {
+        $expected = [];
+        foreach (array_keys($this->game->loadPlayersBasicInfos()) as $i => $playerId) {
+            $this->game->playerScore->set((int) $playerId, $i + 3);
+            $expected[(int) $playerId] = $i + 3;
+        }
+
+        $this->game->sendReloadAllNotification();
+
+        $notif = $this->game->notify->_getLastNotification();
+        $this->assertSame("undoRestorePoint", $notif["type"]);
+        $this->assertEquals($expected, $notif["args"]["bgaPlayerScores"]);
+    }
 }

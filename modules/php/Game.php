@@ -1152,8 +1152,9 @@ class Game extends Base {
         $this->gamestate->jumpToState(StateConstants::STATE_GAME_DISPATCH);
     }
 
+    /** Built-in BGA notif name: client refetches gamedatas and rebuilds the UI; handler reads bgaPlayerScores. */
     function sendReloadAllNotification() {
-        $this->notify->all("undoRestorePoint", "");
+        $this->notify->all("undoRestorePoint", "", ["bgaPlayerScores" => $this->playerScore->getAll()]);
     }
 
     function debug_setupGameTables() {
