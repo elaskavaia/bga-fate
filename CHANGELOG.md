@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-12-05 (v261206-0222)
+
+- Wrecking Ball exits Grimheim, hits before push (#257127)
+- Fixed undo crash (#259264)
+- 2 Throwing Axes in Bjorn's deck (#259388)
+- Top pile card on older browsers (#260634)
+- Mining Equipment typo (#260070)
+- Skip unplayable card prompt (#260457)
+
 ## 2026-11-21 (v261122-0238)
 
 - Quest rewards no longer cancel turn bonuses (#257482)
