@@ -82,7 +82,7 @@ Following the project's token naming pattern (`key = supertype_type_instance`):
 - `card_monster_<n>` - Monster card (e.g. `card_monster_12`); type includes `ctype_yellow` or `ctype_red`
 - `card_hero_<hero>_<n>` - Hero card (e.g. `card_hero_1_1` = Level I starting, `card_hero_1_2` = Level II upgraded). Odd `<n>` = front (Level I), even `<n>` = back (Level II). Two-sided card.
 - `card_ability_<hero>_<n>` - Ability card (e.g. `card_ability_1_3`). Odd `<n>` = Level I, even `<n>` = Level II (flipped side). These are two-sided cards.
-- `card_equip_<hero>_<n>` - Equipment card (e.g. `card_equip_1_7`)
+- `card_equip_<hero>_<n>` - Equipment card (e.g. `card_equip_1_16`); trailing `_<i>` when the card has count > 1 (e.g. `card_equip_1_17_2`)
 - `card_event_<hero>_<n>_<i>` - Event card (e.g. `card_event_1_15_2`) - trailing `<i>` distinguishes duplicate copies of the same card
 - `marker_<color>_<n>` - Player marker (e.g. `marker_ff0000_1`)
 - `monster_legend_<n>_<level>` - Legend monster tile. 6 legends numbered 1-6 (1=Queen, 2=Seer, 3=Grendel, 4=Surt, 5=Hrungbald, 6=Nidhuggr). `_1` = yellow (Level I), `_2` = red (Level II) - same two-sided pattern as ability cards. `_1` starts in `supply_monster`, `_2` starts in `limbo`. A Legend card is skipped (another card is drawn) while either side of that Legend is on the map ([RULES.md:389](RULES.md#L389) "If you draw a Legend card and that Legend tile is already in play"), so `_1` and `_2` are never on the map together. Stats in `monster_material.csv`. Legends destroy 3 town pieces on entering Grimheim and can swap places with blocking monsters during movement.

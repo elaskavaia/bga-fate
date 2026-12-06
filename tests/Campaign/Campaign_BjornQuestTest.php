@@ -21,6 +21,13 @@ class Campaign_BjornQuestTest extends CampaignBaseTest {
         $this->clearMonstersFromMap();
     }
 
+    /** BGA #259388: the printed Bjorn deck has two Throwing Axes. */
+    public function testEquipDeckHasTwoThrowingAxes(): void {
+        $color = $this->getActivePlayerColor();
+        $axes = $this->game->tokens->getTokensOfTypeInLocation("card_equip_1_17", "deck_equip_$color");
+        $this->assertEqualsCanonicalizing(["card_equip_1_17_1", "card_equip_1_17_2"], array_keys($axes));
+    }
+
     /**
      * Bone Bane Bow (card_equip_1_16): quest_on= (empty - player-initiated),
      * quest_r=in(Nailfare):spendAction(actionMend):gainEquip.
@@ -35,7 +42,7 @@ class Campaign_BjornQuestTest extends CampaignBaseTest {
         $color = $this->getActivePlayerColor();
 
         $bow = "card_equip_1_16";
-        $nextCard = "card_equip_1_17"; // Throwing Axes - surfaces after Bone Bane Bow is claimed
+        $nextCard = "card_equip_1_17_1"; // Throwing Axes - surfaces after Bone Bane Bow is claimed
         $this->seedDeck("deck_equip_$color", [$bow, $nextCard]);
         $this->assertEquals($bow, $this->game->tokens->getTokenOnTop("deck_equip_$color")["key"]);
 
@@ -83,7 +90,7 @@ class Campaign_BjornQuestTest extends CampaignBaseTest {
         $color = $this->getActivePlayerColor();
 
         $blackArrows = "card_equip_1_20";
-        $nextCard = "card_equip_1_17"; // Throwing Axes - placeholder behind Black Arrows
+        $nextCard = "card_equip_1_17_1"; // Throwing Axes - placeholder behind Black Arrows
         $this->seedDeck("deck_equip_$color", [$blackArrows, $nextCard]);
         $this->assertEquals($blackArrows, $this->game->tokens->getTokenOnTop("deck_equip_$color")["key"]);
 
@@ -130,7 +137,7 @@ class Campaign_BjornQuestTest extends CampaignBaseTest {
         $color = $this->getActivePlayerColor();
 
         $cape = "card_equip_1_24";
-        $nextCard = "card_equip_1_17"; // Throwing Axes - placeholder behind Cape
+        $nextCard = "card_equip_1_17_1"; // Throwing Axes - placeholder behind Cape
         $this->seedDeck("deck_equip_$color", [$cape, $nextCard]);
         $this->assertEquals($cape, $this->game->tokens->getTokenOnTop("deck_equip_$color")["key"]);
 
@@ -175,7 +182,7 @@ class Campaign_BjornQuestTest extends CampaignBaseTest {
         $color = $this->getActivePlayerColor();
 
         $cape = "card_equip_1_24";
-        $nextCard = "card_equip_1_17";
+        $nextCard = "card_equip_1_17_1";
         $this->seedDeck("deck_equip_$color", [$cape, $nextCard]);
 
         $heroHex = "hex_7_9";
@@ -211,7 +218,7 @@ class Campaign_BjornQuestTest extends CampaignBaseTest {
         $color = $this->getActivePlayerColor();
 
         $cape = "card_equip_1_24";
-        $this->seedDeck("deck_equip_$color", [$cape, "card_equip_1_17"]);
+        $this->seedDeck("deck_equip_$color", [$cape, "card_equip_1_17_1"]);
 
         $this->game->tokens->moveToken($this->heroId, "hex_10_9");
         $this->game->getMonster("monster_goblin_1")->moveTo("hex_11_8", "");
@@ -239,7 +246,7 @@ class Campaign_BjornQuestTest extends CampaignBaseTest {
         $color = $this->getActivePlayerColor();
 
         $tunic = "card_equip_1_23";
-        $nextCard = "card_equip_1_17"; // Throwing Axes - placeholder behind Tunic
+        $nextCard = "card_equip_1_17_1"; // Throwing Axes - placeholder behind Tunic
         $this->seedDeck("deck_equip_$color", [$tunic, $nextCard]);
         $this->assertEquals($tunic, $this->game->tokens->getTokenOnTop("deck_equip_$color")["key"]);
 
@@ -296,7 +303,7 @@ class Campaign_BjornQuestTest extends CampaignBaseTest {
         $color = $this->getActivePlayerColor();
 
         $quiver = "card_equip_1_18";
-        $nextCard = "card_equip_1_17"; // Throwing Axes
+        $nextCard = "card_equip_1_17_1"; // Throwing Axes
         $this->seedDeck("deck_equip_$color", [$quiver, $nextCard]);
 
         $heroHex = "hex_11_8";
@@ -330,7 +337,7 @@ class Campaign_BjornQuestTest extends CampaignBaseTest {
         $color = $this->getActivePlayerColor();
 
         $quiver = "card_equip_1_18";
-        $nextCard = "card_equip_1_17";
+        $nextCard = "card_equip_1_17_1";
         $this->seedDeck("deck_equip_$color", [$quiver, $nextCard]);
 
         $this->game->tokens->moveToken($this->heroId, "hex_11_8");
@@ -359,7 +366,7 @@ class Campaign_BjornQuestTest extends CampaignBaseTest {
         $color = $this->getActivePlayerColor();
 
         $quiver = "card_equip_1_18";
-        $nextCard = "card_equip_1_17";
+        $nextCard = "card_equip_1_17_1";
         $this->seedDeck("deck_equip_$color", [$quiver, $nextCard]);
 
         $this->game->tokens->moveToken($this->heroId, "hex_11_8");
@@ -387,7 +394,7 @@ class Campaign_BjornQuestTest extends CampaignBaseTest {
         $color = $this->getActivePlayerColor();
 
         $helmet = "card_equip_1_21";
-        $nextCard = "card_equip_1_17"; // Throwing Axes
+        $nextCard = "card_equip_1_17_1"; // Throwing Axes
         $this->seedDeck("deck_equip_$color", [$helmet, $nextCard]);
 
         $bruteHex = "hex_12_8";
@@ -420,7 +427,7 @@ class Campaign_BjornQuestTest extends CampaignBaseTest {
         $color = $this->getActivePlayerColor();
 
         $helmet = "card_equip_1_21";
-        $nextCard = "card_equip_1_17";
+        $nextCard = "card_equip_1_17_1";
         $this->seedDeck("deck_equip_$color", [$helmet, $nextCard]);
 
         $this->game->tokens->moveToken($this->heroId, "hex_11_8");
@@ -450,7 +457,7 @@ class Campaign_BjornQuestTest extends CampaignBaseTest {
         $color = $this->getActivePlayerColor();
 
         $helmet = "card_equip_1_21";
-        $nextCard = "card_equip_1_17";
+        $nextCard = "card_equip_1_17_1";
         $this->seedDeck("deck_equip_$color", [$helmet, $nextCard]);
 
         $this->game->tokens->moveToken($this->heroId, "hex_11_8");
@@ -483,7 +490,7 @@ class Campaign_BjornQuestTest extends CampaignBaseTest {
         $color = $this->getActivePlayerColor();
 
         $purse = "card_equip_1_19";
-        $nextCard = "card_equip_1_17"; // Throwing Axes - surfaces after Purse is claimed
+        $nextCard = "card_equip_1_17_1"; // Throwing Axes - surfaces after Purse is claimed
         $this->seedDeck("deck_equip_$color", [$purse, $nextCard]);
 
         $heroHex = "hex_11_8";
@@ -538,7 +545,7 @@ class Campaign_BjornQuestTest extends CampaignBaseTest {
         $color = $this->getActivePlayerColor();
 
         $purse = "card_equip_1_19";
-        $nextCard = "card_equip_1_17";
+        $nextCard = "card_equip_1_17_1";
         $this->seedDeck("deck_equip_$color", [$purse, $nextCard]);
 
         $this->game->tokens->moveToken($this->heroId, "hex_11_8");
@@ -569,7 +576,7 @@ class Campaign_BjornQuestTest extends CampaignBaseTest {
         $color = $this->getActivePlayerColor();
 
         $purse = "card_equip_1_19";
-        $nextCard = "card_equip_1_17";
+        $nextCard = "card_equip_1_17_1";
         $this->seedDeck("deck_equip_$color", [$purse, $nextCard]);
 
         $this->game->tokens->moveToken($this->heroId, "hex_11_8");
@@ -601,7 +608,7 @@ class Campaign_BjornQuestTest extends CampaignBaseTest {
         $color = $this->getActivePlayerColor();
 
         $trollbane = "card_equip_1_22";
-        $nextCard = "card_equip_1_17"; // Throwing Axes - surfaces after Trollbane is claimed
+        $nextCard = "card_equip_1_17_1"; // Throwing Axes - surfaces after Trollbane is claimed
         $this->seedDeck("deck_equip_$color", [$trollbane, $nextCard]);
 
         $heroHex = "hex_11_8";
@@ -645,7 +652,7 @@ class Campaign_BjornQuestTest extends CampaignBaseTest {
         $color = $this->getActivePlayerColor();
 
         $trollbane = "card_equip_1_22";
-        $nextCard = "card_equip_1_17";
+        $nextCard = "card_equip_1_17_1";
         $this->seedDeck("deck_equip_$color", [$trollbane, $nextCard]);
 
         $this->game->tokens->moveToken($this->heroId, "hex_11_8");

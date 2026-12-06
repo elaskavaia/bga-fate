@@ -4812,6 +4812,7 @@ class Material {
         "effect" => clienttranslate("[DAMAGE]: Roll 3[DIE_ATTACK] against an adjacent monster."),
         "flavour" => clienttranslate("I keep missing him…"),
         "quest_r" => "in(forest):spendAction(actionPractice):gainEquip",
+        "count" => 2,
 ],
     "card_equip_1_22" => [ 
         "ctype" => "equip",

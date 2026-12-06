@@ -43,9 +43,9 @@ final class Op_useEquipmentTest extends AbstractOpTestCase {
 
     public function testMultipleEquipmentOffered(): void {
         $this->game->tokens->moveToken($this->equipCard, $this->getPlayersTableau()); // Leather Purse
-        $this->game->tokens->moveToken("card_equip_1_17", $this->getPlayersTableau()); // Throwing Axes
+        $this->game->tokens->moveToken("card_equip_1_17_1", $this->getPlayersTableau()); // Throwing Axes
         $this->game->tokens->moveToken("monster_goblin_1", "hex_12_8");
         $this->assertValidTarget($this->equipCard);
-        $this->assertValidTarget("card_equip_1_17");
+        $this->assertValidTarget("card_equip_1_17_1");
     }
 }

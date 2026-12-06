@@ -433,7 +433,7 @@ class Campaign_BjornEventTest extends CampaignBaseTest {
     /** BGA #257482: a quest completed mid-turn must not reset the Limber Bow range bonus. */
     public function testLimberBowRangeSurvivesQuestCompletedMidTurn(): void {
         $color = $this->getActivePlayerColor();
-        $this->seedDeck("deck_equip_$color", ["card_equip_1_21", "card_equip_1_17"]);
+        $this->seedDeck("deck_equip_$color", ["card_equip_1_21", "card_equip_1_17_1"]);
         $this->playLimberBowThenKillBrute();
         $this->confirmCardEffect();
         $this->confirmGainEquip();

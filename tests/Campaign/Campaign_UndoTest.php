@@ -100,7 +100,7 @@ class Campaign_UndoTest extends CampaignBaseTest {
     public function testUndoAfterCompletingAQuestKeepsTheRevealedEquipment(): void {
         $deck = "deck_equip_$this->color";
         $bow = "card_equip_1_16";
-        $nextCard = "card_equip_1_17";
+        $nextCard = "card_equip_1_17_1";
         $this->driveBowQuestToGainPrompt($bow, $nextCard);
 
         $this->confirmGainEquip();
@@ -116,7 +116,7 @@ class Campaign_UndoTest extends CampaignBaseTest {
     /** BGA #251077: nothing is revealed until the player confirms the gain, so undo is still free at that prompt. */
     public function testUndoAtTheGainEquipmentPromptRewindsTheQuest(): void {
         $bow = "card_equip_1_16";
-        $this->driveBowQuestToGainPrompt($bow, "card_equip_1_17");
+        $this->driveBowQuestToGainPrompt($bow, "card_equip_1_17_1");
 
         $this->undo();
 

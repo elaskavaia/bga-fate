@@ -39,7 +39,7 @@ final class Op_gainEquipTest extends AbstractOpTestCase {
 
     public function testGainWithoutTargetTakesTheDeckTopAndRevealsTheNext(): void {
         $deck = "deck_equip_" . $this->owner;
-        $this->game->tokens->moveToken("card_equip_1_17", $deck, 1);
+        $this->game->tokens->moveToken("card_equip_1_17_1", $deck, 1);
         $this->game->tokens->moveToken("card_equip_1_19", $deck, 2);
         $this->createOp();
         $this->assertEquals(["card_equip_1_19"], $this->op->getArgsTarget());
@@ -47,7 +47,7 @@ final class Op_gainEquipTest extends AbstractOpTestCase {
         $this->call_resolve("card_equip_1_19");
 
         $this->assertEquals($this->getPlayersTableau(), $this->game->tokens->getTokenLocation("card_equip_1_19"));
-        $this->assertEquals("card_equip_1_17", $this->game->tokens->getTokenOnTop($deck)["key"]);
+        $this->assertEquals("card_equip_1_17_1", $this->game->tokens->getTokenOnTop($deck)["key"]);
     }
 
     public function testEmptyDeckResolvesWithoutPrompt(): void {
