@@ -5272,7 +5272,7 @@ class Material {
         "name" => clienttranslate("Mining Equipment"),
         "durability" => 2,
         "r" => "spendUse:spendDurab:c_mining",
-        "quest" => clienttranslate("<i>Pay 1 gold</i> [XP] for the equipment. Then <i>pay 2 gold</i> [XP] for insureance and taxes."),
+        "quest" => clienttranslate("<i>Pay 1 gold</i> [XP] for the equipment. Then <i>pay 2 gold</i> [XP] for insurance and taxes."),
         "effect" => clienttranslate("[DAMAGE]: Gain 2 gold [XP] if you stand adjacent to a mountain area.<br>[DAMAGE]: Gain 3 gold [XP] if you stand adjacent to 3 mountain areas."),
         "flavour" => clienttranslate("I'm digging this gold rush…"),
         "quest_r" => "3spendXp:gainEquip",
