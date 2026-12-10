@@ -38,7 +38,7 @@ In the latest deployed tag -> **Fixed**. Committed/tagged but that tag not deplo
 
 ## Bug triage last checked
 
-**2026-12-05 20:25 EST** - only triage BGA reports created/updated after this time; bump this line to `date` at run start after each run.
+**2026-12-09 21:04 EST** - only triage BGA reports created/updated after this time; bump this line to `date` at run start after each run.
 
 ## Tracked bugs
 
@@ -94,6 +94,7 @@ Priority (set on triage, revisit each run): **P1** error / stuck UI, or a cheap 
 
 Short log of each run: date, reports touched, outcome.
 
+- **2026-12-09** - #260713 Info needed -> **Works for me** (BGA platform error GS1, table 958477766 has no studio errors, reporter confirmed resolved). No other player activity since the marker; no Open or Waiting for deploy reports. Error log 7d: only known noise (crawler `action_resolve`, "Multiple conceder", greyed-card "Operation is not allowed by the rules"); no undo crash (#259264) since v261206-0222. Marker bumped.
 - **2026-12-09 (deploy)** - Deployed **v261210-0301**: #256311, #255225, #254830, #235051, #255224 Confirmed -> **Fixed** (template). No duplicates among Open / Info needed (#251878 Seek Shelter is a different cause). Fresh release, recheck the Release breakdown next run. Status flip only, marker not bumped.
 - **2026-12-05 (deploy)** - Deployed **v261206-0222**: #257127, #259264, #259388, #260070, #260634, #260457 Open -> **Fixed** (template; #259388 adds "new games only"). No duplicates among Open / Info needed. No player activity since 19:05. Fresh release, recheck the Release breakdown (undo crash #259264) next run. Marker bumped.
 
