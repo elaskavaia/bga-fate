@@ -36,12 +36,17 @@ class PlayerTurn extends GameState {
     public function getArgs(int $active_player_id): array {
         // Send playable card ids of the active player privately
         $args = $this->game->machine->getArgs($active_player_id);
-        return [
+        $res = [
             "description" => $args["description"] ?? "",
             "_private" => [
                 $active_player_id => $args,
             ],
         ];
+        // other players need it to hide their undo button (hero draft); unset means default
+        if (isset($args["ui"]["undo"])) {
+            $res["ui"] = ["undo" => $args["ui"]["undo"]];
+        }
+        return $res;
     }
 
     public function onEnteringState(int $active_player_id) {

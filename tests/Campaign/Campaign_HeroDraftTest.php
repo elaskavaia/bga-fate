@@ -90,6 +90,17 @@ class Campaign_HeroDraftTest extends CampaignBaseTest {
         $this->assertOperation("turn");
     }
 
+    /** Waiting players only get public args: the draft must tell them to hide Undo, a normal turn must not send ui */
+    public function testPublicArgsHideUndoOnlyDuringDraft(): void {
+        $this->assertSame(["undo" => false], $this->getStateArgs(false)["args"]["ui"] ?? null);
+
+        [$first, $second, $third] = $this->playerIds;
+        $this->pick($first, 1);
+        $this->pick($second, 2);
+        $this->pick($third, 3);
+        $this->assertArrayNotHasKey("ui", $this->getStateArgs(false)["args"]);
+    }
+
     public function testZombiePicksAHero(): void {
         $first = $this->playerIds[0];
         $this->driver->runZombie($first);
