@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-09 (v261210-0301)
+
+- Hero draft table option (#255224)
+- Share gold free action (#255225)
+- Heroes in Grimheim adjacent for Stitching (#256311)
+- Seek shelter greyed out with no location in reach (#254830)
+- Wrecking Ball works during seek shelter (#235051)
+
 ## 2026-12-05 (v261206-0222)
 
 - Wrecking Ball exits Grimheim, hits before push (#257127)
