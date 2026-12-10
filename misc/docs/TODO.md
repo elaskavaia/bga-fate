@@ -80,7 +80,7 @@ Surfaced by the 7-agent code-review pass against [RLIST.md](RLIST.md). Cross-ref
 [x] Hero choice in multiplayer - heroes are random (`bgaShuffle` in Game.php setup), only solo option 100 picks one. RULES.md:143 "Each player chooses one of the hero decks" (BGA #255224) - done: option 103 Hero Draft
 [ ] Hero draft polish: hero tooltips are empty during the draft (no owner, no trackers), so players cannot compare heroes before picking
 [ ] Hero draft polish: empty tableaus during the draft show deck labels without a hero name ("'s Abilities Deck")
-[ ] Hero draft: Undo button is shown during the draft with no savepoint yet - check what clicking it does
+[x] Hero draft: Undo button is shown during the draft with no savepoint yet - hidden via `ui.undo` false
   [ ] **Remove `Op_performAction` — useless wrapper.** `performAction(X)` does `$this->queue($X)` which the DSL already does for bare `X` (see Speedy Attack `discardEvent:actionAttack` vs Rapid Strike `performAction(actionAttack)` — equivalent). Migrate Rapid Strike I/II, Alva's Bracers, and any other callers to bare-action form, then delete `Op_performAction.php` and the `performAction` row from `op_material.csv`.
 [ ] Mark the first player on the player panel - own panel is always on top, so turn order is unclear (BGA #255447, suggestion acknowledged)
 [ ] Add `tracker_armor` for consistency with other stats — move armor out of Material-only read path so it can be modified by cards

@@ -40,6 +40,10 @@ class Op_heroDraft extends Operation {
         return clienttranslate('${actplayer} drafts a hero');
     }
 
+    function getUiArgs() {
+        return ["undo" => false];
+    }
+
     function getPossibleMoves() {
         $picked = array_map(fn($color) => $this->game->getHeroNumber($color, false), $this->game->getPlayerColors());
         $targets = [];

@@ -2016,7 +2016,7 @@ class GameMachine {
             this.addInfoButton(this.game.getTr(opInfo.subtitle, opInfo));
         }
         // need a global condition when this can be added
-        this.addUndoButton(this.bga.players.isCurrentPlayerActive() || opInfo.ui.undo);
+        this.addUndoButton(opInfo.ui.undo ?? this.bga.players.isCurrentPlayerActive()); // ui.undo false: op is not undoable
     }
     createTargetButton(target, paramInfo) {
         const q = paramInfo.q;
