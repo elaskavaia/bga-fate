@@ -1001,7 +1001,8 @@ class Game extends Base {
     function debug_Op_shareGold() {
         $color = $this->getPlayerColorById((int) $this->getCurrentPlayerId());
         $hero = $this->getHero($color);
-        $caves = array_values(array_filter($this->hexMap->getHexesInLocation("TrollCaves"), fn($hex) => $this->tokens->getTokensOfTypeInLocation("crystal_red", $hex)))[0];
+        $allCaves = $this->hexMap->getHexesInLocation("TrollCaves");
+        $caves = array_values(array_filter($allCaves, fn($hex) => $this->tokens->getTokensOfTypeInLocation("crystal_red", $hex)))[0] ?? $allCaves[0];
         foreach ($this->hexMap->getAdjacentHexes($caves) as $hex) {
             if (!$this->hexMap->isImpassable($hex, $hero) && !$this->hexMap->isOccupied($hex)) {
                 $hero->moveTo($hex, "");

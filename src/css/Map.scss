@@ -98,6 +98,7 @@ $hex-clip: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
     top: 50%;
     left: 50%;
     translate: -50% -50%;
+    z-index: 11; // above a hero or monster standing on dropped gold
   }
   // gold dropped on Troll Caves / Nailfare sits next to the bonus crystals
   > .bucket + .bucket {

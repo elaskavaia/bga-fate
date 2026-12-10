@@ -45,7 +45,7 @@ Operations are queued, pushed or inserted in the Machine and executed sequential
 
 - **HexMap** (`modules/php/Common/HexMap.php`) - All hex grid logic: adjacency, distance, terrain queries, pathfinding, and monster movement helpers
 - Accessed via `$this->game->hexMap->` from operations and `$game->hexMap->` from tests
-- Key functions: `getAdjacentHexes`, `getReachableHexes`, `getDistanceMapToGrimheim`, `getMonsterNextHex`, `getMonstersOnMap`, `isHeroAdjacentTo`, `getHexesInLocation`, `isOccupied`, `isInGrimheim`
+- Key functions: `getAdjacentHexes`, `getHeroAdjacentHexes` (Grimheim-aware, for hero interactions), `getReachableHexes`, `getDistanceMapToGrimheim`, `getMonsterNextHex`, `getMonstersOnMap`, `isHeroAdjacentTo`, `getHexesInLocation`, `isOccupied`, `isInGrimheim`
 
 ### Game States
 

@@ -154,6 +154,7 @@
   top: 50%;
   left: 50%;
   translate: -50% -50%;
+  z-index: 11;
 }
 .hex > .bucket + .bucket {
   translate: -50% -130%;

@@ -79,10 +79,6 @@ class Op_shareGold extends Operation {
         return clienttranslate("Cancel");
     }
 
-    function showTurnButton(): bool {
-        return false;
-    }
-
     function getTurnTokenIdUi(): ?string {
         return "minicomposite_gold_{$this->getOwner()}";
     }

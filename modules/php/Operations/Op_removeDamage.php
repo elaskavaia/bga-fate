@@ -27,7 +27,7 @@ use Bga\Games\Fate\OpCommon\CountableOperation;
  * Params (param 0):
  *  - ""       — acting hero OR any card on tableau (default for actionMend in Grimheim, encounters)
  *  - "self"   — acting hero only
- *  - "adj"    — heroes adjacent (Grimheim-aware) (including self). For card-allowing variants
+ *  - "adj"    - adjacent heroes, Grimheim-aware, including self. For card-allowing variants
  *               (Op_repairCard), also picks up cards from the tableaus of those adjacent
  *               heroes — used by Stitching for cross-tableau equipment repair (DESIGN.md #8).
  *  - "max"    — pick a single target, remove ALL damage from it (count multiplies the picks:

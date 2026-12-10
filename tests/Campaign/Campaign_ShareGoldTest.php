@@ -6,8 +6,8 @@ require_once __DIR__ . "/CampaignBase.php";
 
 /**
  * BGA #255225 Share Gold (RULES.md "You may give or receive gold from any adjacent hero"):
- * the active hero clicks the panel gold icon (shareGold in the turn), picks an area, then an amount.
- * A hero on the area receives it, otherwise it is dropped and picked up later by stepping in.
+ * the active hero clicks the panel gold icon (shareGold in the turn), picks a hero or an area, then
+ * an amount. A hero receives it, an area gets it dropped for a later pick-up by stepping in.
  */
 class Campaign_ShareGoldTest extends CampaignBaseTest {
     private string $color;

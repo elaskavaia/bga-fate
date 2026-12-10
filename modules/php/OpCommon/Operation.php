@@ -801,7 +801,7 @@ abstract class Operation {
 
     function action_whatever() {
         $args = $this->getArgs();
-        $targets = $args[Operation::ARG_TARGET];
+        $targets = array_values(array_filter($args[Operation::ARG_TARGET], fn($target) => !($args["info"][$target]["nozombie"] ?? false)));
         $num = count($targets);
         if ($num == 0) {
             return $this->action_skip();

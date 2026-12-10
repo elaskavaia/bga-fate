@@ -125,11 +125,15 @@ class Op_turn extends Operation {
                 // client renders a button for any target without a DOM node, so drop the entry instead of the flag
                 if ($kind == "free") {
                     $tokenIdUi = $op->getTurnTokenIdUi();
-                    if ($res[$action]["q"] != 0 || (!$op->showTurnButton() && !$tokenIdUi)) {
+                    if ($res[$action]["q"] != 0) {
                         unset($res[$action]);
                     } elseif ($tokenIdUi) {
+                        // rare action on a page element (Share Gold): zombies would give all their gold away
                         $res[$action]["tokenIdUi"] = $tokenIdUi;
+                        $res[$action]["nozombie"] = true;
                         unset($res[$action]["buttons"]);
+                    } elseif (!$op->showTurnButton()) {
+                        unset($res[$action]);
                     }
                 }
             }

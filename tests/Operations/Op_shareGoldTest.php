@@ -35,7 +35,7 @@ final class Op_shareGoldTest extends AbstractOpTestCase {
         $this->createOp(null, ["target" => $target]);
     }
 
-    private function grimheim(): array {
+    private function getGrimheimHexes(): array {
         return $this->game->hexMap->getHexesInGrimheim();
     }
 
@@ -47,7 +47,7 @@ final class Op_shareGoldTest extends AbstractOpTestCase {
     }
 
     public function testOffersOwnHexAndAdjacentOutsideGrimheim(): void {
-        $expected = array_values(array_filter($this->game->hexMap->getAdjacentHexes("hex_7_10"), fn($hex) => !in_array($hex, $this->grimheim())));
+        $expected = array_values(array_filter($this->game->hexMap->getAdjacentHexes("hex_7_10"), fn($hex) => !in_array($hex, $this->getGrimheimHexes())));
         $this->assertValidTarget("hex_7_10");
         foreach ($expected as $hex) {
             $this->assertValidTarget($hex);
@@ -61,6 +61,32 @@ final class Op_shareGoldTest extends AbstractOpTestCase {
         $this->assertNotValidTarget("hex_9_11");
     }
 
+    public function testHexWithMonsterOfferedForDrop(): void {
+        $this->game->tokens->moveToken("monster_goblin_1", "hex_6_10");
+        $this->game->hexMap->invalidateOccupancy();
+        $this->createOp();
+        $this->assertValidTarget("hex_6_10");
+        $this->assertNotValidTarget("monster_goblin_1");
+    }
+
+    public function testLakeNotOffered(): void {
+        $hexMap = $this->game->hexMap;
+        foreach (array_keys($this->game->material->getTokensWithPrefix("hex")) as $lake) {
+            if ($hexMap->getHexTerrain($lake) !== "lake") {
+                continue;
+            }
+            foreach ($hexMap->getAdjacentHexes($lake) as $hex) {
+                if (!$hexMap->isImpassable($hex, $this->game->getHero($this->owner)) && !$hexMap->isInGrimheim($hex)) {
+                    $this->placeHero($hex);
+                    $this->assertValidTarget($hex);
+                    $this->assertNotValidTarget($lake);
+                    return;
+                }
+            }
+        }
+        $this->fail("need a lake next to a passable hex");
+    }
+
     public function testTrollCavesOffered(): void {
         $caves = $this->game->hexMap->getHexesInLocation("TrollCaves")[0];
         $this->assertEquals("mountain", $this->game->hexMap->getHexTerrain($caves));
@@ -69,14 +95,14 @@ final class Op_shareGoldTest extends AbstractOpTestCase {
     }
 
     public function testHeroInsideGrimheimNotOfferedFromOutside(): void {
-        $grimheimNeighbor = array_values(array_intersect($this->game->hexMap->getAdjacentHexes("hex_7_10"), $this->grimheim()))[0];
+        $grimheimNeighbor = array_values(array_intersect($this->game->hexMap->getAdjacentHexes("hex_7_10"), $this->getGrimheimHexes()))[0];
         $this->placeHero($grimheimNeighbor, "hero_2");
         $this->assertNotValidTarget("hero_2");
         $this->assertNotValidTarget($grimheimNeighbor);
     }
 
     public function testInGrimheimOnlyOtherHeroOffered(): void {
-        [$hex1, $far] = $this->farApartGrimheimHexes();
+        [$hex1, $far] = $this->getFarApartGrimheimHexes();
         $this->placeHero($far, "hero_2");
         $this->placeHero($hex1);
         $this->assertValidTarget("hero_2");
@@ -84,12 +110,12 @@ final class Op_shareGoldTest extends AbstractOpTestCase {
     }
 
     public function testAloneInGrimheimNoTargets(): void {
-        $this->placeHero($this->grimheim()[0]);
+        $this->placeHero($this->getGrimheimHexes()[0]);
         $this->assertNoValidTargets();
     }
 
-    private function farApartGrimheimHexes(): array {
-        $grimheim = $this->grimheim();
+    private function getFarApartGrimheimHexes(): array {
+        $grimheim = $this->getGrimheimHexes();
         foreach ($grimheim as $hex) {
             if ($this->game->hexMap->getHexDistance($grimheim[0], $hex) > 1) {
                 return [$grimheim[0], $hex];
@@ -147,6 +173,13 @@ final class Op_shareGoldTest extends AbstractOpTestCase {
         $info = $this->getTargetInfo("shareGold");
         $this->assertEquals("minicomposite_gold_{$this->owner}", $info["tokenIdUi"]);
         $this->assertArrayNotHasKey("buttons", $info);
+        $this->assertTrue($info["nozombie"], "zombies must not give their gold away");
+    }
+
+    public function testTurnHidesShareGoldWhenAloneInGrimheim(): void {
+        $this->placeHero($this->getGrimheimHexes()[0]);
+        $this->createOp("turn");
+        $this->assertArrayNotHasKey("shareGold", $this->op->getArgsInfo());
     }
 
     public function testTurnHidesShareGoldWithNoGold(): void {
