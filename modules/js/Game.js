@@ -2647,8 +2647,12 @@ class Game extends Game1Tokens {
                     this.updateTooltip(`${d}_${color}`);
                 });
                 const panel = this.bga.playerPanels.getElement(Number(player.id));
+                // hero draft changes colors without a page load, and BGA keeps the old panel name color
+                const nameLink = document.querySelector(`#player_name_${player.id} a`);
+                if (nameLink)
+                    nameLink.style.color = `#${color}`;
                 placeHtml(`<div id="miniboard_${color}" class="miniboard ${hnoClass}" style="--player-color: #${color}">
-          <div class="miniboard_banner">${heroName}</div>
+          <div class="miniboard_banner">${heroName || _("Choosing a hero")}</div>
           <div id="bucket_crystal_yellow_tableau_${color}" class="pboard_slot bucket bucket_crystal_yellow"></div>
         </div>`, panel);
             });
@@ -2683,6 +2687,8 @@ class Game extends Game1Tokens {
                 const color = player.color;
                 const mini = $(`miniboard_${color}`);
                 const heroNo = Number(player.heroNo);
+                if (!heroNo)
+                    return; // hero draft: no trackers or markers until the pick
                 // hand count + limit stitched into one n/N composite (both stay live nodes)
                 const handComposite = this.wrapComposite($(`counter_hand_${color}`), $(`tracker_hand_${color}`), "minicomposite_hand wicon_hand wicon");
                 handComposite.id = `minicomposite_hand_${color}`;
@@ -3066,6 +3072,7 @@ class Game extends Game1Tokens {
                     }
                 }
                 break;
+            case "hero": // hero draft targets the miniatures
             case "card":
                 result.onClick = (e) => this.onToken(e);
                 // Upgrade flip: L2 just landed in tableau; flip from L1's sprite to L2's at the slot.

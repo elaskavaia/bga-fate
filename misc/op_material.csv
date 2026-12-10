@@ -19,6 +19,8 @@ turn|Turn
 turnconf|Confirm Turn
 
 
+heroDraft|Hero Draft
+
 # Start/end of turn
 turnStart|Start of Turn
 turnEnd|End of Turn

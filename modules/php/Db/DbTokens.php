@@ -941,14 +941,20 @@ class DbTokens {
      * 'location' - if set token will be created on this location, if not set in 'limbo'
      * 'state' - if set token will be create with this state, otherwise it is 0
      */
-    function createAllTokens() {
+    function createAllTokens(?array $colors = null, bool $colorOnly = false) {
         $token_types = $this->game->material->get();
         foreach ($token_types as $id => $info) {
-            $this->createTokenFromInfo($id, $info);
+            $this->createTokenFromInfo($id, $info, $colors, $colorOnly);
         }
     }
 
-    function createTokenFromInfo($id, $info) {
+    /** For a color assigned after setup (hero draft) */
+    function createColorTokens(string $color) {
+        $this->createAllTokens([$color], true);
+    }
+
+    function createTokenFromInfo($id, $info, ?array $colors = null, bool $colorOnly = false) {
+        $colors ??= $this->game->getPlayerColors();
         $create_type = array_get($info, "create", 0);
         if (!$create_type) {
             return;
@@ -980,9 +986,11 @@ class DbTokens {
             $state = $this->game->getRulesFor($id, "state", $info["state"] ?? 0);
             $start = array_get($info, "start", 1);
             if (strpos($token_id, "{COLOR}") === false) {
-                $this->createTokensPack($token_id, $location, $count, $start, null, $state);
-            } else {
-                $this->createTokensPack($token_id, $location, $count, $start, $this->game->getPlayerColors(), $state);
+                if (!$colorOnly) {
+                    $this->createTokensPack($token_id, $location, $count, $start, null, $state);
+                }
+            } elseif ($colors) {
+                $this->createTokensPack($token_id, $location, $count, $start, $colors, $state);
             }
         } catch (\Exception $e) {
             $this->game->systemAssert("Failed to create tokens in location $token_id $location x $count ");

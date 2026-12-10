@@ -106,6 +106,17 @@ class GameWrapper extends Game implements HarnessGameInterface {
         $this->setupGameWithHero(1);
     }
 
+    /** Reset and set up a 3-player game with the Hero Draft option: first player picks. */
+    public function debug_setupGame_draft3(): void {
+        $this->setPlayersNumber(3);
+        $this->setGameStateValue("var_hero_draft", 1);
+        $this->tokens->deleteAll();
+        $this->machine->db->loadRows([]);
+        $this->setupGameTables();
+        $this->sendReloadAllNotification();
+        $this->gamestate->jumpToState(StateConstants::STATE_GAME_DISPATCH);
+    }
+
     /** Solo Alva, give Flexibility I 2 mana, place hero on plains so the OR has multiple viable branches. */
     public function debug_Flexibility_I(): void {
         $this->setupGameWithHero(2);

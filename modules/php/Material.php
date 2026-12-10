@@ -271,6 +271,10 @@ class Material {
         "type" => "turnconf",
         "name" => clienttranslate("Confirm Turn"),
 ],
+    "Op_heroDraft" => [ 
+        "type" => "heroDraft",
+        "name" => clienttranslate("Hero Draft"),
+],
 // # Start/end of turn
     "Op_turnStart" => [ 
         "type" => "turnStart",

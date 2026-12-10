@@ -652,8 +652,8 @@ html[data-theme=dark] .miniboard .tracker_damage:not([data-state="0"])::after {
   z-index: 10;
 }
 
-#map_area:has(.active_slot) .hex > .hero,
-#map_area:has(.active_slot) .hex > .monster {
+#map_area:has(.active_slot) .hex > .hero:not(.active_slot),
+#map_area:has(.active_slot) .hex > .monster:not(.active_slot) {
   pointer-events: none;
 }
 

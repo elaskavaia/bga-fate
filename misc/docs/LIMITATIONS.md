@@ -11,6 +11,5 @@ Some rules let the players decide together. On BGA this would stop the game to a
 
 ## Not implemented yet
 
-- **Hero selection** - heroes are dealt randomly. Only a solo game lets you pick your hero.
 - **Share Gold** - giving or receiving gold from an adjacent hero is not available yet.
 - **Difficulty options** - the Long time track and the Monster Dice variant are available as table options. Not available yet: starting with no gold, mana or cards in hand, and starting one step up on the upgrade cost track.

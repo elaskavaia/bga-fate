@@ -26,8 +26,8 @@
 // (inactive) source hex instead of the target hex under the pointer, needing a second click.
 // Make figures click-through only while hexes are selection targets, so they keep hover/tooltips otherwise.
 #map_area:has(.active_slot) {
-  .hex > .hero,
-  .hex > .monster {
+  .hex > .hero:not(.active_slot),
+  .hex > .monster:not(.active_slot) {
     pointer-events: none;
   }
 }

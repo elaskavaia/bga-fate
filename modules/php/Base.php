@@ -282,6 +282,12 @@ class Base extends Table {
         return $this->getPlayerNameById($p);
     }
 
+    /** Call after setPlayerColor so color lookups see the new colors */
+    function reloadPlayerColors(): void {
+        $this->reloadPlayersBasicInfos();
+        unset($this->player_colors);
+    }
+
     function setPlayerColor(int $playerId, string $color): void {
         static::DbQuery("UPDATE `player` SET `player_color` = '$color' WHERE `player_id` = $playerId");
     }

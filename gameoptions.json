@@ -54,5 +54,26 @@
       }
     },
     "default": 0
+  },
+  "103": {
+    "name": "Hero Draft",
+    "values": {
+      "0": {
+        "name": "No",
+        "description": "Heroes are dealt randomly."
+      },
+      "1": {
+        "name": "Yes",
+        "description": "Starting with the first player, each player picks a hero.",
+        "tmdisplay": "Hero draft"
+      }
+    },
+    "default": 0,
+    "displaycondition": [
+      {
+        "type": "minplayers",
+        "value": [2, 3, 4]
+      }
+    ]
   }
 }

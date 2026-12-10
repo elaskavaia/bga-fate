@@ -50,6 +50,7 @@ class Game extends Base {
             "var_solo_hero" => 100,
             "var_long_track" => 101,
             "var_monster_die" => 102,
+            "var_hero_draft" => 103,
         ]);
 
         $this->material = new Material();
@@ -93,23 +94,17 @@ class Game extends Base {
         called from setupNewGame
     */
     function setupGameTables() {
-        // Player setup — heroes randomly assigned, reassign colors before creating tokens
-        $heroNos = $this->getHeroOrder();
-        $heroColors = $this->getAvailColors();
-        $players = $this->loadPlayersBasicInfos();
-        $heroIdx = 0;
-        foreach ($players as $player_id => $player) {
-            $heroNo = $heroNos[$heroIdx++];
-            $color = $heroColors[$heroNo - 1];
-            $this->setPlayerColor((int) $player_id, $color);
+        $draft = $this->isHeroDraft();
+        // Random heroes: reassign colors before creating tokens. Draft: colors are assigned on each pick.
+        $heroNos = $draft ? [] : $this->getHeroOrder();
+        $playerIds = array_keys($this->loadPlayersBasicInfos());
+        foreach (array_slice($heroNos, 0, count($playerIds)) as $i => $heroNo) {
+            $this->setPlayerColor((int) $playerIds[$i], $this->getHeroColor($heroNo));
         }
-        $this->reloadPlayersBasicInfos();
+        $this->reloadPlayerColors();
 
-        $this->tokens->createAllTokens();
+        $this->tokens->createAllTokens($draft ? [] : null);
 
-        // setup
-        $pnum = $this->getPlayersNumber();
-        $startingPlayer = $this->getFirstPlayer();
         //         Main Board Setup
 
         $this->game->tokens->dbSetTokenLocation(
@@ -134,45 +129,8 @@ class Game extends Base {
             $this->tokens->moveToken("house_$i", "limbo");
         }
 
-        // Second pass: create tokens with correct colors
-        $heroIdx = 0;
-        foreach ($players as $player_id => $player) {
-            $heroNo = $heroNos[$heroIdx++];
-            $color = $heroColors[$heroNo - 1];
-            $this->tokens->pickTokensForLocation(2, "supply_crystal_yellow", "tableau_{$color}");
-            $hero = new Hero($this, "hero_$heroNo", $color);
-            $hero->createHeroCards();
-            $hero->createHeroTrackers();
-
-            // Move starting cards to tableau
-            $this->tokens->moveToken("card_hero_{$heroNo}_1", "tableau_{$color}");
-            $this->tokens->moveToken("card_ability_{$heroNo}_3", "tableau_{$color}");
-            $this->tokens->moveToken("card_equip_{$heroNo}_15", "tableau_{$color}");
-            // Add 1 mana to starting ability card
-            $this->tokens->pickTokensForLocation(1, "supply_crystal_green", "card_ability_{$heroNo}_3");
-            // Place upgrade cost marker on tableau with starting cost of 5
-            $this->tokens->moveToken("marker_{$color}_3", "tableau_{$color}", 5);
-            // Action markers start in the empty slots, same as after Op_turnEnd
-            $this->tokens->moveToken("marker_{$color}_1", "aslot_{$color}_empty_1");
-            $this->tokens->moveToken("marker_{$color}_2", "aslot_{$color}_empty_2");
-            // Shuffle decks
-            $this->tokens->shuffle("deck_ability_{$color}");
-            $this->tokens->shuffle("deck_equip_{$color}");
-            $this->tokens->shuffle("deck_event_{$color}");
-            // Draw 1 event card to hand
-            $this->tokens->pickTokensForLocation(1, "deck_event_{$color}", "hand_{$color}");
-            // Hero already at starting hex from material, no move needed
-
-            // Create attribute trackers for this hero and set initial values
-
-            $hero->recalcTrackers();
-        }
-        // Move unused heroes to limbo
-        $usedHeros = array_slice($heroNos, 0, $heroIdx);
-        for ($i = 1; $i <= 4; $i++) {
-            if (!in_array($i, $usedHeros)) {
-                $this->tokens->moveToken("hero_$i", "limbo");
-            }
+        foreach (array_slice($heroNos, 0, $pnum) as $heroNo) {
+            $this->setupHero($this->getHeroColor($heroNo), $heroNo);
         }
 
         // Encounter bonuses: 3 crystals per location for heroes to pick up on entry
@@ -180,13 +138,64 @@ class Game extends Base {
         $this->tokens->pickTokensForLocation(3, "supply_crystal_green", "hex_17_5"); // Nailfare
         $this->tokens->pickTokensForLocation(3, "supply_crystal_yellow", "hex_5_17"); // Wyrm Lair
 
+        if ($draft) {
+            $this->machine->queue("heroDraft", $this->getPlayerColorById($this->getFirstPlayer()));
+            return GameDispatch::class;
+        }
+        $this->startFirstTurn();
+        return GameDispatch::class;
+    }
+
+    function getHeroColor(int $heroNo): string {
+        return $this->getAvailColors()[$heroNo - 1];
+    }
+
+    /** Hero cards, trackers and starting resources for a player whose color is already the hero's color. */
+    function setupHero(string $color, int $heroNo) {
+        $this->tokens->pickTokensForLocation(2, "supply_crystal_yellow", "tableau_{$color}");
+        $hero = new Hero($this, "hero_$heroNo", $color);
+        $hero->createHeroCards();
+        $hero->createHeroTrackers();
+
+        // Move starting cards to tableau
+        $this->tokens->moveToken("card_hero_{$heroNo}_1", "tableau_{$color}");
+        $this->tokens->moveToken("card_ability_{$heroNo}_3", "tableau_{$color}");
+        $this->tokens->moveToken("card_equip_{$heroNo}_15", "tableau_{$color}");
+        // Add 1 mana to starting ability card
+        $this->tokens->pickTokensForLocation(1, "supply_crystal_green", "card_ability_{$heroNo}_3");
+        // Place upgrade cost marker on tableau with starting cost of 5
+        $this->tokens->moveToken("marker_{$color}_3", "tableau_{$color}", 5);
+        // Action markers start in the empty slots, same as after Op_turnEnd
+        $this->tokens->moveToken("marker_{$color}_1", "aslot_{$color}_empty_1");
+        $this->tokens->moveToken("marker_{$color}_2", "aslot_{$color}_empty_2");
+        // Shuffle decks
+        $this->tokens->shuffle("deck_ability_{$color}");
+        $this->tokens->shuffle("deck_equip_{$color}");
+        $this->tokens->shuffle("deck_event_{$color}");
+        // Draw 1 event card to hand
+        $this->tokens->pickTokensForLocation(1, "deck_event_{$color}", "hand_{$color}");
+        // Hero already at starting hex from material, no move needed
+
+        // Create attribute trackers for this hero and set initial values
+
+        $hero->recalcTrackers();
+    }
+
+    function startFirstTurn() {
+        $usedHeroes = array_map(fn($color) => $this->getHeroTokenId($color), $this->getPlayerColors());
+        for ($i = 1; $i <= 4; $i++) {
+            if (!in_array("hero_$i", $usedHeroes)) {
+                $this->tokens->moveToken("hero_$i", "limbo");
+            }
+        }
+
+        $startingPlayer = $this->getFirstPlayer();
         $color = $this->getPlayerColorById($startingPlayer);
         $this->machine->queue("reinforcement", $color);
         $this->machine->queue("turnStart", $color);
         // Immediate write: the deferred flush never runs in the setup request, leaving solo
         // turn 1 with no savepoint at all (BGA #238872). Replay from here is deterministic.
         $this->customUndoSavepoint($startingPlayer, 1, immediate: true);
-        return GameDispatch::class;
     }
 
     protected function getHeroOrder() {
@@ -244,7 +253,7 @@ class Game extends Base {
 
         // Add heroNo to each player
         foreach ($result["players"] as $player_id => &$pdata) {
-            $pdata["heroNo"] = $this->getHeroNumber($pdata["color"]);
+            $pdata["heroNo"] = $this->getHeroNumber($pdata["color"], false);
         }
         unset($pdata);
 
@@ -253,8 +262,7 @@ class Game extends Base {
         $result["counters"]["counter_house_0"] = ["value" => $this->getHousesRemainingCount()];
 
         // a full time track only wins once the final monster turn has resolved
-        $result["gameEnded"] = $isGameEnded =
-            $this->isWellDestroyed() || ($this->isEndOfGame() && !$this->machine->getTopOperations(null));
+        $result["gameEnded"] = $isGameEnded = $this->isWellDestroyed() || ($this->isEndOfGame() && !$this->machine->getTopOperations(null));
         if ($isGameEnded) {
             $result["endBanner"] = ["message" => $this->getEndBannerMessage(), "isWellDestroyed" => $this->isWellDestroyed()];
         }
@@ -721,6 +729,10 @@ class Game extends Base {
         return (int) $this->getGameStateValue("var_monster_die") === 1;
     }
 
+    function isHeroDraft(): bool {
+        return !$this->isSolo() && (int) $this->getGameStateValue("var_hero_draft") === 1;
+    }
+
     /**
      * Returns the rolled side rule of the monster die for the current monster turn,
      * or null if no die is currently parked on display_monsterturn.
@@ -746,9 +758,13 @@ class Game extends Base {
     /**
      * Returns the hero number (1-4) for a player color.
      * Looks up which card_hero_N_M is on the player's tableau.
+     * Not $required: 0 when the player has no hero yet (hero draft).
      */
-    function getHeroNumber(string $owner): int {
+    function getHeroNumber(string $owner, bool $required = true): int {
         $heroCardKey = $this->game->tokens->getTokensOfTypeInLocationSingleKey("card_hero", "tableau_$owner");
+        if (!$heroCardKey && !$required) {
+            return 0;
+        }
         $this->systemAssert("No hero card found", $heroCardKey);
         return (int) getPart($heroCardKey, 2); // card_hero_<heroNo>_<num>
     }

@@ -164,6 +164,7 @@ Kinds: `auto` = server-resolves without player input; `player` = waits for playe
 
 ### Main Game Operations
 
+- `heroDraft` (player) - Pick a hero during setup (Hero Draft option)
 - `turn` (player) - Main player turn: pick 2 actions + free actions 
 - `turnconf` (player) - Confirm end of turn (undo checkpoint) 
 - `turnEnd` (auto) - Reset turn state, queue next player or monsterTurn 
@@ -202,6 +203,14 @@ In step mode each hop is queued as a non-final `Op_step` (fires `Trigger::Step` 
 
 **Attack-or-move disambiguation**: at the turn level an adjacent monster hex can be claimed by both `actionAttack` and `actionMove` (Wrecking Ball). `Op_turn` detects the collision when merging inline targets (the entry gets an `actions` list) and resolves the click by queueing the or-expression `actionMove/actionAttack` with the hex as preset `target` - the player picks via buttons. A sub-op's `skip` entry is not merged, since the turn owns its own "End Turn" skip. Main actions place their own action marker when queued with data `spend => 1` (`AbsOp_action::spendTurnSlot`); card-driven performs (Rapid Strike, Sophisticated, `performAction`) omit the flag and stay free.
 
+
+### Hero Draft Option
+
+Game option `103` -> `var_hero_draft` (multiplayer only, `Game::isHeroDraft()`). A hero's color is fixed (`Game::getHeroColor`), so the player color follows the picked hero.
+
+- Off: `setupGameTables` assigns colors from `getHeroOrder()`, creates all tokens, runs `setupHero()` per player, then `startFirstTurn()`.
+- On: setup keeps the placeholder colors, creates no color-keyed tokens (`createAllTokens([])`) and queues `heroDraft` for the first player. `Op_heroDraft` swaps colors with an undrafted holder of the hero's color (they own no color tokens yet), calls `reloadPlayerColors()`, `createColorTokens()`, `setupHero()`, then queues the next undrafted player or calls `startFirstTurn()`, and sends the full client reload (`sendReloadAllNotification`). No undo before the turn 1 savepoint.
+- Until a player picks, `getHeroNumber($owner, false)` is 0 and `getAllDatas` sends `heroNo` 0; the client skips miniboard setup for that player.
 
 ### Monster Die Variant
 
