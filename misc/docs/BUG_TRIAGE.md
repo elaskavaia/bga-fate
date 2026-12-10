@@ -60,11 +60,6 @@ Priority (set on triage, revisit each run): **P1** error / stuck UI, or a cheap 
 
 ### Waiting for deploy (fixed on main, not tagged)
 
-- [x] P2 **#256311 Stitching ignores heroes elsewhere in Grimheim.** FIXED on main 2026-12-09, not deployed. New `HexMap::getHeroAdjacentHexes` (inside Grimheim: all other Grimheim hexes; outside: neighbors minus Grimheim), used by `Op_removeDamage::getAdjacentHeroes`. Tests `Campaign_BjornStitchingGrimheimTest::testStitchingInGrimheimOffersHeroOnNonAdjacentGrimheimHex`, `::testStitchingOutsideGrimheimIgnoresHeroInsideNextToIt`. Found while building Share Gold (#255225). Server only, not browser-verified.
-- [x] P3 **#255225 Share Gold not available.** FIXED on main 2026-12-09, not deployed. `Op_shareGold` free action, entered by clicking the panel gold icon: give to an adjacent hero, or drop in own/adjacent area for later pick-up (`Op_encounter`, now one pick-up per crystal color on a hex). Only the active hero gives, no taking. Rules differences in [LIMITATIONS.md](LIMITATIONS.md). Tests `Op_shareGoldTest`, `Campaign_ShareGoldTest`. Studio-verified give and drop (table 1014628).
-- [x] P2 **#254830 Seek Shelter playable with no location in reach, then fizzles.** FIXED on main 2026-12-05, not deployed. Ruling (Victoria 2026-12-05): a card with no legal effect may not be played (no point, it can be discarded to make room instead). `Op_move::isVoid` override: a filtered move (locationOnly / forest) with no destination is void even when optional ([0,2]move), so the card is greyed out. Tests `Campaign_BoldurEventTest::testSeekShelterNotPlayableWithNoLocationInReach`, `::testSeekShelterNotPlayableWithNoLocationInReachWithWreckingBall` (replace `Campaign_Bug254830Test`). NOTE: a hero already on a location with no other location within 2 can no longer play it to "move 0". Greyed card tooltip shows generic "No valid targets". Server only, not browser-verified.
-- [x] P2 **#235051 Wrecking Ball on all movement.** FIXED on main 2026-12-05, not deployed. FORUM.md designer: "Yes, it is always active" (asked about Seek Shelter). Filtered `Op_move` now runs in step mode when Wrecking Ball is on the tableau: the filter limits only the end hex, a step is offered only if a location stays reachable (`canEndInFilter`), "End Move" only on a filter hex. Also fixed: Boldur's own hex was offered as a push target with 2+ steps left. Treetreader dropped from scope (not Boldur's card). Tests `Campaign_BoldurAbilityTest::testWreckingBallOnSeekShelter*`, `::testWreckingBallNeverTargetsBoldursOwnHex`. NOTE: the "stuck, End Move anyway" fallback is untested; a single legal step auto-resolves (no click). Server only, not browser-verified.
-
 
 ### Confirmed, older
 
@@ -73,7 +68,6 @@ Priority (set on triage, revisit each run): **P1** error / stuck UI, or a cheap 
 
 ### Open / Info needed
 
-- [ ] P3 **#255224 Cannot choose hero in multiplayer.** Heroes shuffled in [Game.php](../../modules/php/Game.php) setup (`bgaShuffle(range(1, 4))`); only the solo option 100 picks a hero. [RULES.md:143](RULES.md#L143) "Each player chooses one of the hero decks". Victoria: random for now, added to [TODO.md](TODO.md) Low priority. **Confirmed** 2026-11-07 (known gap, no test). Table 943996516. **Fixed** 2026-12-09: table option 103 "Hero Draft" (`Op_heroDraft`), test `Campaign_HeroDraftTest`; waiting for deploy.
 
 - [ ] **#252103 Bonus crystals from the exact area (Portuguese).** Info needed since 2026-11-04 (EN + PT comment). Claim 1 contradicts the designer (FORUM.md: resources sit on a specific area); claim 2 too vague.
 - [ ] P3 **#251306 Equipment pile shows old top card after demote (client).** Info needed. Lead: `slideAndPlace` returns early when the parent is unchanged, so a cycled pile does not reorder. Reporter: happens after cycling the whole deck, F5 fixes it. No JS test yet.
@@ -100,6 +94,7 @@ Priority (set on triage, revisit each run): **P1** error / stuck UI, or a cheap 
 
 Short log of each run: date, reports touched, outcome.
 
+- **2026-12-09 (deploy)** - Deployed **v261210-0301**: #256311, #255225, #254830, #235051, #255224 Confirmed -> **Fixed** (template). No duplicates among Open / Info needed (#251878 Seek Shelter is a different cause). Fresh release, recheck the Release breakdown next run. Status flip only, marker not bumped.
 - **2026-12-05 (deploy)** - Deployed **v261206-0222**: #257127, #259264, #259388, #260070, #260634, #260457 Open -> **Fixed** (template; #259388 adds "new games only"). No duplicates among Open / Info needed. No player activity since 19:05. Fresh release, recheck the Release breakdown (undo crash #259264) next run. Marker bumped.
 
 - **2026-12-05** - #259939 -> **Works for me** (BGA platform error GS14, nothing in the studio log; rule added to the triage skill). Fixed today on main, statuses held until deploy (Victoria): #260457, #259388, #260070, #260634, #259264. #260457 agent test green (Confirmed pending post). #259388, #260070, #260634 causes found (data / typo / CSS `:has()`). #259264 fixed by e7793d3, waiting for deploy. #259939 no server trace. #257127 reporter cites a BGG designer ruling, Victoria to decide. Suggestions #260458 (end when all monsters dead), #260455 (auto-play Raven's Claw) left Awaiting. #260489 closed by its reporter. #235314 now Fixed on BGA, entry removed. Error log 7d: only known noise (crawler `action_resolve`, "Multiple conceder", greyed-card rejections), no frontend errors. Marker bumped.
