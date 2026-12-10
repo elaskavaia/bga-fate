@@ -150,7 +150,13 @@ class GameDriver {
             $pos !== false ? array_merge(array_slice($player_ids, $pos), array_slice($player_ids, 0, $pos)) : $player_ids;
 
         // assume this is blackbox, we don't know what game did the data
-        $result += $this->game->getAllDatas();
+        $gameDatas = $this->game->getAllDatas();
+        // keep game-added player fields (e.g. heroNo), the whole-key += above would drop them
+        foreach ($gameDatas["players"] ?? [] as $player_id => $player) {
+            $result["players"][$player_id] += $player;
+        }
+        unset($gameDatas["players"]);
+        $result += $gameDatas;
         return $result;
     }
 

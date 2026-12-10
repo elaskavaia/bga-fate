@@ -210,7 +210,7 @@ Game option `103` -> `var_hero_draft` (multiplayer only, `Game::isHeroDraft()`).
 
 - Off: `setupGameTables` assigns colors from `getHeroOrder()`, creates all tokens, runs `setupHero()` per player, then `startFirstTurn()`.
 - On: setup keeps the placeholder colors, creates no color-keyed tokens (`createAllTokens([])`) and queues `heroDraft` for the first player. `Op_heroDraft` swaps colors with an undrafted holder of the hero's color (they own no color tokens yet), calls `reloadPlayerColors()`, `createColorTokens()`, `setupHero()`, then queues the next undrafted player or calls `startFirstTurn()`, and sends the full client reload (`sendReloadAllNotification`). No undo before the turn 1 savepoint.
-- Until a player picks, `getHeroNumber($owner, false)` is 0 and `getAllDatas` sends `heroNo` 0; the client skips miniboard setup for that player.
+- Until a player picks, `getHeroNumber($owner, false)` is 0 and `getAllDatas` sends `heroNo` 0; the client builds only the panel miniboard ("Choosing a hero") for that player, no tableau or hand. `Op_heroDraft` hides Undo (`ui.undo` false); `PlayerTurn::getArgs` copies `ui.undo` to the public args only when an op sets it, so waiting players hide it too.
 
 ### Monster Die Variant
 

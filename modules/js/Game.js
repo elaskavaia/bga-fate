@@ -2623,7 +2623,7 @@ class Game extends Game1Tokens {
             // Players panels
             placeHtml(`<div id="players_panels"></div>`, "thething");
             // Create hand container for current player only (not spectators)
-            if (!this.bga.players.isCurrentPlayerSpectator()) {
+            if (!this.bga.players.isCurrentPlayerSpectator() && gamedatas.players[this.player_id]?.heroNo) {
                 const myColor = this.player_color;
                 const name = _("Hand");
                 placeHtml(`<div id="hand_park_home"><div class="hand_area" data-name="${name}"><div id="hand_${myColor}" class="hand"></div></div></div>`, "current_player_panel");
@@ -2634,6 +2634,17 @@ class Game extends Game1Tokens {
                 const color = player.color;
                 const hnoClass = player.heroNo ? `hno_${player.heroNo}` : "";
                 const heroName = player.heroNo ? this.getTokenName(`hero_${player.heroNo}`) : "";
+                const panel = this.bga.playerPanels.getElement(Number(player.id));
+                // hero draft changes colors without a page load, and BGA keeps the old panel name color
+                const nameLink = document.querySelector(`#player_name_${player.id} a`);
+                if (nameLink)
+                    nameLink.style.color = `#${color}`;
+                placeHtml(`<div id="miniboard_${color}" class="miniboard ${hnoClass}" style="--player-color: #${color}">
+          <div class="miniboard_banner">${heroName || _("Choosing a hero")}</div>
+          <div id="bucket_crystal_yellow_tableau_${color}" class="pboard_slot bucket bucket_crystal_yellow"></div>
+        </div>`, panel);
+                if (!player.heroNo)
+                    return; // hero draft: the reload after the pick builds the player area
                 const tableauParent = color == this.player_color ? "current_player_panel" : "players_panels";
                 placeHtml(`<div id="tableau_${color}" class="tableau ${hnoClass}"></div`, tableauParent);
                 this.setupPlayerBoard(color);
@@ -2646,15 +2657,6 @@ class Game extends Game1Tokens {
                     // player-scoped locations are skipped by getAllLocations, so tooltip is not set up there
                     this.updateTooltip(`${d}_${color}`);
                 });
-                const panel = this.bga.playerPanels.getElement(Number(player.id));
-                // hero draft changes colors without a page load, and BGA keeps the old panel name color
-                const nameLink = document.querySelector(`#player_name_${player.id} a`);
-                if (nameLink)
-                    nameLink.style.color = `#${color}`;
-                placeHtml(`<div id="miniboard_${color}" class="miniboard ${hnoClass}" style="--player-color: #${color}">
-          <div class="miniboard_banner">${heroName || _("Choosing a hero")}</div>
-          <div id="bucket_crystal_yellow_tableau_${color}" class="pboard_slot bucket bucket_crystal_yellow"></div>
-        </div>`, panel);
             });
             this.setupTokens(gamedatas);
             this.zoomControls = new LaZoom(this.bga, { targetId: "thething", storagePrefix: "fate" });
