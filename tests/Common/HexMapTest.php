@@ -88,6 +88,23 @@ final class HexMapTest extends TestCase {
     }
 
     // -------------------------------------------------------------------------
+    // getHeroAdjacentHexes
+    // -------------------------------------------------------------------------
+
+    public function testHeroAdjacentHexesInGrimheimAreOtherGrimheimHexes(): void {
+        $grimheim = $this->game->hexMap->getHexesInGrimheim();
+        $result = $this->game->hexMap->getHeroAdjacentHexes($grimheim[0]);
+        $this->assertEqualsCanonicalizing(array_slice($grimheim, 1), $result);
+    }
+
+    public function testHeroAdjacentHexesOutsideSkipGrimheim(): void {
+        $neighbors = $this->game->hexMap->getAdjacentHexes("hex_7_10");
+        $result = $this->game->hexMap->getHeroAdjacentHexes("hex_7_10");
+        $this->assertNotEmpty(array_filter($neighbors, fn($hex) => $this->game->hexMap->isInGrimheim($hex)), "hex_7_10 borders Grimheim");
+        $this->assertEqualsCanonicalizing(array_filter($neighbors, fn($hex) => !$this->game->hexMap->isInGrimheim($hex)), $result);
+    }
+
+    // -------------------------------------------------------------------------
     // getHexDistance
     // -------------------------------------------------------------------------
 

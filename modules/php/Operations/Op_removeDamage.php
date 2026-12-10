@@ -27,7 +27,7 @@ use Bga\Games\Fate\OpCommon\CountableOperation;
  * Params (param 0):
  *  - ""       — acting hero OR any card on tableau (default for actionMend in Grimheim, encounters)
  *  - "self"   — acting hero only
- *  - "adj"    — heroes within range 1 (including self). For card-allowing variants
+ *  - "adj"    — heroes adjacent (Grimheim-aware) (including self). For card-allowing variants
  *               (Op_repairCard), also picks up cards from the tableaus of those adjacent
  *               heroes — used by Stitching for cross-tableau equipment repair (DESIGN.md #8).
  *  - "max"    — pick a single target, remove ALL damage from it (count multiplies the picks:
@@ -97,14 +97,14 @@ class Op_removeDamage extends CountableOperation {
     }
 
     /**
-     * Other heroes within range 1 of the acting hero, keyed by hex. Excludes the
+     * Other heroes adjacent to the acting hero, keyed by hex (Grimheim-aware). Excludes the
      * acting hero itself. Used by adj-mode hero/card target gathering.
      */
     private function getAdjacentHeroes(): array {
         $heroId = $this->game->getHeroTokenId($this->getOwner());
         $heroHex = $this->game->hexMap->getCharacterHex($heroId);
         $result = [];
-        foreach ($this->game->hexMap->getHexesInRange($heroHex, 1) as $hex) {
+        foreach ($this->game->hexMap->getHeroAdjacentHexes($heroHex) as $hex) {
             $other = $this->game->hexMap->getCharacterOnHex($hex, "hero");
             if ($other && $other !== $heroId) {
                 $result[$hex] = $other;
@@ -116,7 +116,7 @@ class Op_removeDamage extends CountableOperation {
     /**
      * Player colors whose tableaus are eligible card sources under the current mode.
      * Default: acting player only. "adj" (e.g. Stitching's repairCard(adj)): acting player
-     * plus any other hero within range 1, so cross-tableau repair is allowed when the
+     * plus any other hero adjacent, so cross-tableau repair is allowed when the
      * owner sits adjacent to the acting hero.
      */
     private function getCardOwners(): array {

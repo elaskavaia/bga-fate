@@ -77,6 +77,14 @@ class HexMap {
         return $grimhelmHexes;
     }
 
+    /** Hexes a hero on $hexId can interact with: Grimheim is one area, cut off from the outside */
+    function getHeroAdjacentHexes(string $hexId): array {
+        if ($this->isInGrimheim($hexId)) {
+            return array_values(array_diff($this->getHexesInGrimheim(), [$hexId]));
+        }
+        return array_values(array_filter($this->getAdjacentHexes($hexId), fn($hex) => !$this->isInGrimheim($hex)));
+    }
+
     function getHexDistance(string $hexId, string $otherHexId): int {
         [$q1, $r1] = $this->getHexCoords($hexId);
         [$q2, $r2] = $this->getHexCoords($otherHexId);
