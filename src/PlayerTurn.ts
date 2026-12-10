@@ -69,6 +69,7 @@ export class PlayerTurn extends GameMachine {
       const slot = paramInfo.tokenIdUi ? $(paramInfo.tokenIdUi) : null;
       if (!slot) continue;
       slot.dataset.targetId = target;
+      if (!slot.classList.contains("aslot")) continue; // e.g. panel gold icon for Share Gold
       if (paramInfo.q != 0) slot.dataset.targetErr = String(paramInfo.q);
       this.game.updateActionSlotTooltip(slot, paramInfo.q == 0 ? null : this.getTargetErrText(paramInfo));
       slots.push(slot);

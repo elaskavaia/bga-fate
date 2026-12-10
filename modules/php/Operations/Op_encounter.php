@@ -14,6 +14,7 @@ declare(strict_types=1);
 
 namespace Bga\Games\Fate\Operations;
 
+use Bga\Games\Fate\Game;
 use Bga\Games\Fate\Material;
 use Bga\Games\Fate\OpCommon\Operation;
 
@@ -31,20 +32,21 @@ use Bga\Games\Fate\OpCommon\Operation;
  *
  * Data Fields:
  *  - hex: the hex id where the encounter is happening
+ *  - color: crystal color to pick up (default: first color found on the hex)
  */
 class Op_encounter extends Operation {
+    static function getColorsOnHex(Game $game, string $hex): array {
+        return array_values(
+            array_filter(["red", "green", "yellow"], fn($color) => $game->tokens->getTokensOfTypeInLocation("crystal_$color", $hex))
+        );
+    }
+
     private function getHex(): string {
         return (string) $this->getDataField("hex", "");
     }
 
     private function getColorOnHex(): string {
-        $hex = $this->getHex();
-        foreach (["red", "green", "yellow"] as $color) {
-            if (count($this->game->tokens->getTokensOfTypeInLocation("crystal_$color", $hex)) > 0) {
-                return $color;
-            }
-        }
-        return "yellow"; // default (it will be 0/Skip only)
+        return $this->getDataField("color") ?: self::getColorsOnHex($this->game, $this->getHex())[0] ?? "yellow"; // yellow: 0/Skip only
     }
 
     private function countOnHex(string $color): int {

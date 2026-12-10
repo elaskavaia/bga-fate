@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Bga\Games\Fate\Material;
+use Bga\Games\Fate\Operations\Op_encounter;
 
 /**
  * Tests for Op_encounter — picking up bonus crystals on Troll Caves / Nailfare / Wyrm Lair.
@@ -46,6 +47,24 @@ final class Op_encounterTest extends AbstractOpTestCase {
         $this->placeCrystals("red", 3, "hex_13_8");
         $this->makeOpForHex("hex_13_8");
         $this->assertTrue($this->op->canSkip());
+    }
+
+    // --- two colors on one hex (gold dropped on Troll Caves) ---
+
+    public function testColorsOnHexListsEachColorPresent(): void {
+        $this->placeCrystals("red", 3, "hex_13_8");
+        $this->placeCrystals("yellow", 2, "hex_13_8");
+        $this->assertEquals(["red", "yellow"], Op_encounter::getColorsOnHex($this->game, "hex_13_8"));
+    }
+
+    public function testColorFieldPicksThatColor(): void {
+        $this->placeCrystals("red", 3, "hex_13_8");
+        $this->placeCrystals("yellow", 2, "hex_13_8");
+        $this->op = $this->game->machine->instantiateOperation("encounter", $this->owner, ["hex" => "hex_13_8", "color" => "yellow"]);
+        $this->assertValidTargetCount(2);
+        $this->call_resolve("2");
+        $this->assertEquals("2gainXp", $this->getQueuedOp()["type"]);
+        $this->assertCount(3, $this->game->tokens->getTokensOfTypeInLocation("crystal_red", "hex_13_8"));
     }
 
     // --- resolve: yellow ---

@@ -2467,6 +2467,8 @@ class PlayerTurn extends GameMachine {
             if (!slot)
                 continue;
             slot.dataset.targetId = target;
+            if (!slot.classList.contains("aslot"))
+                continue; // e.g. panel gold icon for Share Gold
             if (paramInfo.q != 0)
                 slot.dataset.targetErr = String(paramInfo.q);
             this.game.updateActionSlotTooltip(slot, paramInfo.q == 0 ? null : this.getTargetErrText(paramInfo));
@@ -2716,6 +2718,7 @@ class Game extends Game1Tokens {
                 miniGoldComposite.id = `minicomposite_gold_${color}`;
                 mini.appendChild(miniGoldComposite);
                 this.updateTooltip(miniGoldComposite.id);
+                this.addListenerWithGuard(miniGoldComposite, (e) => this.onToken(e));
                 const tname = this.getRulesFor(`hero_${player.heroNo}`, "name");
                 $(`tableau_${color}`).dataset.name = this.getTr(tname);
                 const hand = document.querySelector(`.hand_area > #hand_${color}`);

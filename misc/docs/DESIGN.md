@@ -176,7 +176,8 @@ Kinds: `auto` = server-resolves without player input; `player` = waits for playe
 - `actionMend` (main) - Remove 2 damage from hero (5 in Grimheim, may target equipment cards too) 
 - `actionPractice` (main) - Gain 1 XP (yellow crystal) 
 - `useCard` (free) - Unified card activation: offers all playable cards (abilities, equipment, events) from tableau and hand matching the current trigger.
-- `shareGold` (free) - Give gold to another hero - *notimpl*
+- `shareGold` (free) - Give gold to a hero in an adjacent area (`HexMap::getHeroAdjacentHexes`, Grimheim-aware), or drop it in own/adjacent area (not Grimheim) for `Op_encounter` pick-up. Not inline: entered by clicking the panel gold icon (`getTurnTokenIdUi`, no action bar button). Two steps: target (hero id to give, hex to drop), then amount
+- `completeQuest` (free) - Complete the quest of the deck-top equipment card
 
 
 ### Step-by-step Move (`Op_move` step mode)

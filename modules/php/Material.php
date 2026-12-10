@@ -381,7 +381,11 @@ class Material {
         "type" => "completeQuest",
         "name" => clienttranslate("Complete Quest"),
 ],
-// #shareGold|Share Gold|
+    "Op_shareGold" => [ 
+        "kind" => "free",
+        "type" => "shareGold",
+        "name" => clienttranslate("Share Gold"),
+],
 // # Predicates (stateless guards — void chain on failure)
     "Op_on" => [ 
         "type" => "on",
@@ -3830,7 +3834,7 @@ class Material {
 ],
     "minicomposite_gold" => [ 
         "name" => clienttranslate("Gold"),
-        "tooltip" => clienttranslate("Gold(XP) / Cost to upgrade"),
+        "tooltip" => clienttranslate("Gold(XP) / Cost to upgrade. Click on your turn to give gold to an adjacent hero, or drop it in your area or an adjacent one"),
 ],
             /* --- gen php end strings_material --- */
             /* --- gen php begin time_material --- */

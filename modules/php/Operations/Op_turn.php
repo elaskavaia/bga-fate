@@ -123,8 +123,14 @@ class Op_turn extends Operation {
                     }
                 }
                 // client renders a button for any target without a DOM node, so drop the entry instead of the flag
-                if ($kind == "free" && ($res[$action]["q"] != 0 || !$op->showTurnButton())) {
-                    unset($res[$action]);
+                if ($kind == "free") {
+                    $tokenIdUi = $op->getTurnTokenIdUi();
+                    if ($res[$action]["q"] != 0 || (!$op->showTurnButton() && !$tokenIdUi)) {
+                        unset($res[$action]);
+                    } elseif ($tokenIdUi) {
+                        $res[$action]["tokenIdUi"] = $tokenIdUi;
+                        unset($res[$action]["buttons"]);
+                    }
                 }
             }
         }

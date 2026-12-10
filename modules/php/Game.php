@@ -998,6 +998,21 @@ class Game extends Base {
         $this->gamestate->jumpToState(StateConstants::STATE_GAME_DISPATCH);
     }
 
+    function debug_Op_shareGold() {
+        $color = $this->getPlayerColorById((int) $this->getCurrentPlayerId());
+        $hero = $this->getHero($color);
+        $caves = array_values(array_filter($this->hexMap->getHexesInLocation("TrollCaves"), fn($hex) => $this->tokens->getTokensOfTypeInLocation("crystal_red", $hex)))[0];
+        foreach ($this->hexMap->getAdjacentHexes($caves) as $hex) {
+            if (!$this->hexMap->isImpassable($hex, $hero) && !$this->hexMap->isOccupied($hex)) {
+                $hero->moveTo($hex, "");
+                break;
+            }
+        }
+        $this->tokens->pickTokensForLocation(2, "supply_crystal_yellow", $caves);
+        $this->machine->push("shareGold", $color, ["target" => $caves]);
+        $this->gamestate->jumpToState(StateConstants::STATE_GAME_DISPATCH);
+    }
+
     function debug_Op_c_sureshotII() {
         $color = $this->getPlayerColorById((int) $this->getCurrentPlayerId());
         $heroId = $this->getHeroTokenId($color);

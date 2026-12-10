@@ -76,7 +76,7 @@ Surfaced by the 7-agent code-review pass against [RLIST.md](RLIST.md). Cross-ref
 ### Low priority
 
 [ ] Allow moveMonster to push into Grimheim (designer-confirmed) *(matches RLIST **R.22.6**)*
-[ ] Share Gold - non-interactive, like "e-mail" it or drop on the board, do not want to stop game to give other player control *(matches RLIST **R.7.7**)*
+[x] Share Gold - non-interactive, like "e-mail" it or drop on the board, do not want to stop game to give other player control *(matches RLIST **R.7.7**)*
 [x] Hero choice in multiplayer - heroes are random (`bgaShuffle` in Game.php setup), only solo option 100 picks one. RULES.md:143 "Each player chooses one of the hero decks" (BGA #255224) - done: option 103 Hero Draft
 [ ] Hero draft polish: hero tooltips are empty during the draft (no owner, no trackers), so players cannot compare heroes before picking
 [x] Hero draft polish: empty tableaus during the draft show deck labels without a hero name ("'s Abilities Deck") - player area is built only after the pick

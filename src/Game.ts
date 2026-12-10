@@ -232,6 +232,7 @@ export class Game extends Game1Tokens {
         miniGoldComposite.id = `minicomposite_gold_${color}`;
         mini.appendChild(miniGoldComposite);
         this.updateTooltip(miniGoldComposite.id);
+        this.addListenerWithGuard(miniGoldComposite, (e) => this.onToken(e));
 
         const tname = this.getRulesFor(`hero_${player.heroNo}`, "name");
         $(`tableau_${color}`)!.dataset.name = this.getTr(tname);

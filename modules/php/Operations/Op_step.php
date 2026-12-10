@@ -45,7 +45,9 @@ class Op_step extends Operation {
             $hero->moveTo($hex, ""); // suppressed notif
         }
 
-        $this->queue("encounter", $this->getOwner(), ["hex" => $hex]);
+        foreach (Op_encounter::getColorsOnHex($this->game, $hex) as $color) {
+            $this->queue("encounter", $this->getOwner(), ["hex" => $hex, "color" => $color]);
+        }
         $this->queueTrigger(Trigger::Step);
         if ($isFinal) {
             $this->queueTrigger($this->getReason() == "Op_actionMove" ? Trigger::ActionMove : Trigger::Move);

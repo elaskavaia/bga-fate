@@ -778,6 +778,11 @@ abstract class Operation {
         return true;
     }
 
+    /** Free action: page element Op_turn makes clickable for it instead of a button */
+    function getTurnTokenIdUi(): ?string {
+        return null;
+    }
+
     /** Called on operation to see if we can skip this one */
     function canSkip() {
         $skip = $this->getDataField("l_skip", false) ? true : false;

@@ -99,6 +99,10 @@ $hex-clip: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
     left: 50%;
     translate: -50% -50%;
   }
+  // gold dropped on Troll Caves / Nailfare sits next to the bonus crystals
+  > .bucket + .bucket {
+    translate: -50% -130%;
+  }
   // Turn action selection: dim what is not a target, tint move targets green
   $hex-bg-dimmed: #00000073;
   $hex-bg-move: #4caf5047;

@@ -56,4 +56,4 @@ upgrade_cost|Upgrade Cost|Current upgrade cost (max. 10)
 tracker_damage|Damage|Damage this hero has taken
 tracker_armor|Armor|Always prevents 1 damage
 minicomposite_hand|Hand|Cards in hand / Hand limit
-minicomposite_gold|Gold|Gold(XP) / Cost to upgrade
+minicomposite_gold|Gold|Gold(XP) / Cost to upgrade. Click on your turn to give gold to an adjacent hero, or drop it in your area or an adjacent one
